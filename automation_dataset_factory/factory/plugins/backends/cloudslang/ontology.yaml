@@ -1,0 +1,25 @@
+cloudslang_actions:
+  - action: http_get
+    description: "Perform HTTP GET request"
+    parameters: {url: "string", headers: "object"}
+  - action: http_post
+    description: "Perform HTTP POST request"
+    parameters: {url: "string", body: "object", headers: "object"}
+  - action: execute_python
+    description: "Execute Python script"
+    parameters: {script: "string"}
+  - action: execute_shell
+    description: "Execute shell command"
+    parameters: {command: "string"}
+  - action: log_message
+    description: "Log a message"
+    parameters: {message: "string", level: "string"}
+  - action: sleep
+    description: "Sleep for duration"
+    parameters: {duration_ms: "integer"}
+  - action: parallel_execute
+    description: "Execute tasks in parallel"
+    parameters: {tasks: "array"}
+  - action: retry_operation
+    description: "Retry an operation with backoff"
+    parameters: {operation: "string", max_retries: "integer", delay_ms: "integer"}

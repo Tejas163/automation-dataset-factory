@@ -1,0 +1,10 @@
+name: openai_agent_workflow
+category: custom
+description: "OpenAI Agents SDK workflow"
+node_sequence:
+  - {name: receive_query, type: TASK, params: {query: "string"}}
+  - {name: call_tool, type: API, params: {tool_name: "string", arguments: "object"}, retry: true}
+  - {name: evaluate_result, type: CONDITION, condition: true}
+  - {name: generate_response, type: LLM_CALL, params: {model: "string"}}
+  - {name: return_output, type: TASK, params: {output: "string"}}
+difficulty: INTERMEDIATE

@@ -1,0 +1,11 @@
+name: camunda_bpmn_process
+category: custom
+description: "Camunda BPMN process"
+node_sequence:
+  - {name: start_event, type: START, params: {}}
+  - {name: validate_input, type: TASK, params: {input: "string"}, retry: true}
+  - {name: exclusive_decision, type: CONDITION, condition: true}
+  - {name: process_approved, type: TASK, params: {}, retry: true, timeout: true}
+  - {name: process_rejected, type: TASK, params: {}}
+  - {name: end_event, type: END, params: {}}
+difficulty: INTERMEDIATE

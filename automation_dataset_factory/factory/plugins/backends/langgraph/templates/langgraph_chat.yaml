@@ -1,0 +1,10 @@
+name: langgraph_chat
+category: custom
+description: "LangGraph chat-based workflow"
+node_sequence:
+  - {name: receive_input, type: TASK, params: {message: "string"}}
+  - {name: process_with_llm, type: LLM_CALL, params: {prompt: "string", model: "string"}}
+  - {name: check_quality, type: CONDITION, condition: true}
+  - {name: format_response, type: TASK, params: {format: "string"}}
+  - {name: send_response, type: NOTIFICATION, params: {channel: "string"}}
+difficulty: INTERMEDIATE

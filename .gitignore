@@ -1,0 +1,69 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# caches
+.cache/
+.mypy_cache/
+
+# datasets
+datasets/
+*.jsonl
+*.parquet
+*.arrow
+*.duckdb
+
+# training
+runs/
+outputs/
+checkpoints/
+lora/
+merged/
+gguf/
+
+# repositories
+workspace/
+repos/
+downloads/
+tmp/
+
+# logs
+logs/
+*.log
+
+# notebook
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+

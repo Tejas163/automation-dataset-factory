@@ -1,0 +1,279 @@
+workflow_primitives:
+
+  discovery:
+    - fetch_resource
+    - fetch_metadata
+    - fetch_configuration
+    - fetch_inventory
+    - fetch_relationships
+    - fetch_dependencies
+    - resolve_resource
+    - resolve_owner
+    - resolve_environment
+    - resolve_endpoint
+    - lookup_policy
+    - lookup_catalog
+    - lookup_secret
+    - lookup_state
+    - inventory_scan
+
+  validation:
+    - validate_input
+    - validate_parameters
+    - validate_resource
+    - validate_state
+    - validate_health
+    - validate_dependency
+    - validate_connectivity
+    - validate_capacity
+    - validate_availability
+    - validate_permissions
+    - validate_policy
+    - validate_compliance
+    - validate_configuration
+    - validate_artifact
+    - validate_signature
+    - validate_checksum
+    - validate_certificate
+    - validate_schema
+    - validate_contract
+    - validate_precondition
+
+  decisioning:
+    - decision_gate
+    - conditional_branch
+    - switch_branch
+    - evaluate_expression
+    - evaluate_rule
+    - evaluate_policy
+    - threshold_check
+    - risk_assessment
+    - compliance_assessment
+    - exception_check
+    - eligibility_check
+    - duplicate_check
+    - conflict_check
+    - approval_required_check
+    - maintenance_window_check
+
+  execution:
+    - execute_action
+    - execute_operation
+    - invoke_api
+    - invoke_rest_api
+    - invoke_graphql_api
+    - invoke_grpc_api
+    - invoke_script
+    - invoke_command
+    - invoke_function
+    - invoke_lambda
+    - invoke_flow
+    - invoke_workflow
+    - invoke_subworkflow
+    - invoke_job
+    - invoke_container
+    - invoke_playbook
+    - invoke_runbook
+    - start_operation
+    - stop_operation
+    - restart_operation
+
+  orchestration:
+    - sequential_step
+    - workflow_start
+    - workflow_end
+    - workflow_split
+    - workflow_merge
+    - parallel_fanout
+    - parallel_join
+    - dynamic_fanout
+    - dynamic_join
+    - map_operation
+    - reduce_operation
+    - foreach_loop
+    - while_loop
+    - do_until_loop
+    - iterator
+    - recursion_step
+    - synchronization_barrier
+    - event_wait
+    - timer_wait
+    - schedule_execution
+
+  state_management:
+    - create_context
+    - update_context
+    - delete_context
+    - persist_state
+    - load_state
+    - checkpoint
+    - restore_checkpoint
+    - save_variable
+    - load_variable
+    - cache_result
+    - retrieve_cache
+    - invalidate_cache
+    - acquire_lock
+    - release_lock
+    - distributed_lock
+
+  resiliency:
+    - retry
+    - retry_fixed_interval
+    - retry_exponential_backoff
+    - retry_jitter
+    - timeout_guard
+    - circuit_breaker
+    - fallback_path
+    - compensation_action
+    - rollback
+    - rollback_partial
+    - rollback_full
+    - recover_state
+    - fail_fast
+    - graceful_degradation
+    - dead_letter_queue
+    - replay_event
+    - quarantine_resource
+    - isolate_failure
+
+  monitoring:
+    - collect_metrics
+    - collect_logs
+    - collect_events
+    - collect_traces
+    - collect_audit_data
+    - health_check
+    - readiness_check
+    - liveness_check
+    - monitor_progress
+    - monitor_execution
+    - monitor_sla
+    - monitor_latency
+    - monitor_errors
+    - monitor_cost
+    - status_poll
+    - anomaly_detection
+    - trend_analysis
+    - generate_observability_record
+
+  data_handling:
+    - transform_data
+    - normalize_data
+    - enrich_data
+    - aggregate_data
+    - split_data
+    - merge_data
+    - filter_data
+    - sort_data
+    - map_data
+    - validate_data
+    - serialize_data
+    - deserialize_data
+    - compress_data
+    - decompress_data
+    - encrypt_data
+    - decrypt_data
+    - mask_data
+    - tokenize_data
+    - detokenize_data
+    - archive_data
+
+  human_interaction:
+    - approval_gate
+    - manager_approval
+    - security_approval
+    - operations_approval
+    - change_approval
+    - emergency_override
+    - delegated_approval
+    - request_input
+    - request_confirmation
+    - manual_review
+    - human_task
+    - assign_task
+    - escalate_task
+    - complete_task
+    - reject_task
+
+  governance:
+    - audit_log
+    - compliance_record
+    - evidence_collection
+    - change_record
+    - update_cmdb
+    - update_asset_inventory
+    - update_configuration_item
+    - apply_policy
+    - enforce_policy
+    - verify_policy
+    - tag_resource
+    - classify_resource
+    - create_governance_event
+    - generate_report
+    - generate_attestation
+
+  notification:
+    - notify_user
+    - notify_team
+    - notify_owner
+    - notify_stakeholder
+    - notify_oncall
+    - send_email
+    - send_sms
+    - send_chat_message
+    - send_webhook
+    - publish_event
+    - publish_message
+    - create_ticket
+    - update_ticket
+    - close_ticket
+    - send_summary
+
+  security:
+    - authenticate
+    - authorize
+    - verify_identity
+    - verify_role
+    - verify_secret
+    - verify_certificate
+    - rotate_secret
+    - rotate_key
+    - revoke_access
+    - grant_access
+    - create_token
+    - revoke_token
+    - encrypt_payload
+    - decrypt_payload
+    - sign_payload
+    - verify_signature
+
+  integration:
+    - connect_endpoint
+    - disconnect_endpoint
+    - open_session
+    - close_session
+    - establish_channel
+    - terminate_channel
+    - publish_queue_message
+    - consume_queue_message
+    - publish_stream_event
+    - consume_stream_event
+    - synchronize_system
+    - replicate_resource
+    - synchronize_state
+    - transfer_file
+    - retrieve_file
+
+  ai_agent:
+    - classify_intent
+    - extract_entities
+    - generate_plan
+    - validate_plan
+    - rank_options
+    - summarize_context
+    - generate_response
+    - invoke_agent
+    - invoke_model
+    - evaluate_output
+

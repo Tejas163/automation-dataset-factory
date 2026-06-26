@@ -1,0 +1,10 @@
+name: crewai_multi_agent
+category: custom
+description: "CrewAI multi-agent collaboration"
+node_sequence:
+  - {name: research_task, type: LLM_CALL, params: {topic: "string"}}
+  - {name: analyze_data, type: TASK, params: {data: "object"}, retry: true}
+  - {name: make_decision, type: CONDITION, condition: true}
+  - {name: generate_report, type: LLM_CALL, params: {format: "string"}}
+  - {name: deliver_result, type: NOTIFICATION, params: {channel: "string"}}
+difficulty: ADVANCED

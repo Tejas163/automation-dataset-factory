@@ -1,0 +1,30 @@
+# Automation Dataset Factory V12 - Default Configuration
+num_workflows: 10000
+batch_size: 100
+seed: 42
+strategy: "balanced"
+domains:
+  - cloud_compute
+  - cloud_networking
+  - cloud_storage
+  - cloud_governance
+  - devops_pipeline
+  - devops_docker
+  - devops_git
+  - security_operations
+  - monitoring_incident
+  - database
+  - kubernetes
+  - itsm_servicenow
+  - finops
+validate: true
+repair: true
+deduplicate: true
+output_format: "jsonl"
+output_path: "datasets/training_data.jsonl"
+streaming: true
+checkpoints: true
+checkpoint_frequency: 5000
+llm_paraphrasing: false
+curriculum: false
+verbose: false

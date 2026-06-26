@@ -1,0 +1,10 @@
+name: uipath_sequence
+category: custom
+description: "UiPath sequence workflow"
+node_sequence:
+  - {name: open_application, type: API, params: {application_path: "string"}}
+  - {name: enter_data, type: TASK, params: {data: "string", target: "string"}, retry: true}
+  - {name: click_button, type: TASK, params: {selector: "string"}}
+  - {name: verify_result, type: CONDITION, condition: true, params: {expected: "string"}}
+  - {name: close_application, type: API, params: {}}
+difficulty: BEGINNER

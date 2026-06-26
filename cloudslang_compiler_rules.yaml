@@ -1,0 +1,312 @@
+version: 1.0
+
+compiler:
+
+  namespace: generated
+
+  defaults:
+
+    on_failure:
+      - create_ticket
+
+    retries: 3
+
+    publish_events: true
+
+    audit_enabled: true
+
+primitive_mappings:
+
+  validate_input:
+    type: operation
+    operation: validate_input
+
+  validate_resource:
+    type: operation
+    operation: validate_resource
+
+  validate_configuration:
+    type: operation
+    operation: validate_configuration
+
+  validate_artifact:
+    type: operation
+    operation: validate_artifact
+
+  validate_checksum:
+    type: operation
+    operation: validate_checksum
+
+  validate_integrity:
+    type: operation
+    operation: validate_integrity
+
+  validate_permissions:
+    type: operation
+    operation: validate_permissions
+
+  validate_connectivity:
+    type: operation
+    operation: validate_connectivity
+
+  validate_health:
+    type: operation
+    operation: validate_health
+
+  health_check:
+    type: operation
+    operation: health_check
+
+  readiness_check:
+    type: operation
+    operation: readiness_check
+
+  threshold_check:
+    type: operation
+    operation: threshold_check
+
+  risk_assessment:
+    type: operation
+    operation: risk_assessment
+
+  anomaly_detection:
+    type: operation
+    operation: anomaly_detection
+
+  compliance_assessment:
+    type: operation
+    operation: compliance_assessment
+
+  execute_action:
+    type: operation
+    operation: execute_action
+
+  invoke_command:
+    type: operation
+    operation: invoke_command
+
+  apply_policy:
+    type: operation
+    operation: apply_policy
+
+  rotate_secret:
+    type: operation
+    operation: rotate_secret
+
+  verify_secret:
+    type: operation
+    operation: verify_secret
+
+  collect_logs:
+    type: operation
+    operation: collect_logs
+
+  collect_metrics:
+    type: operation
+    operation: collect_metrics
+
+  aggregate_data:
+    type: operation
+    operation: aggregate_data
+
+  fetch_metadata:
+    type: operation
+    operation: fetch_metadata
+
+  fetch_inventory:
+    type: operation
+    operation: fetch_inventory
+
+  retrieve_file:
+    type: operation
+    operation: retrieve_file
+
+  transfer_file:
+    type: operation
+    operation: transfer_file
+
+  archive_data:
+    type: operation
+    operation: archive_data
+
+  invalidate_cache:
+    type: operation
+    operation: invalidate_cache
+
+  create_ticket:
+    type: operation
+    operation: create_ticket
+
+  assign_task:
+    type: operation
+    operation: assign_task
+
+  notify_team:
+    type: operation
+    operation: notify_team
+
+  notify_owner:
+    type: operation
+    operation: notify_owner
+
+  notify_oncall:
+    type: operation
+    operation: notify_oncall
+
+  notify_security_approval:
+    type: operation
+    operation: notify_security_approval
+
+  approval_gate:
+    type: decision
+
+  decision_gate:
+    type: decision
+
+  checkpoint:
+    type: operation
+    operation: checkpoint
+
+  restore_checkpoint:
+    type: operation
+    operation: restore_checkpoint
+
+  rollback:
+    type: operation
+    operation: rollback
+
+  isolate_failure:
+    type: operation
+    operation: isolate_failure
+
+  escalate_task:
+    type: operation
+    operation: escalate_task
+
+  monitor_execution:
+    type: operation
+    operation: monitor_execution
+
+  compliance_record:
+    type: operation
+    operation: compliance_record
+
+  generate_report:
+    type: operation
+    operation: generate_report
+
+patterns:
+
+  sequential:
+
+    compile_as: linear
+
+  conditional:
+
+    compile_as: branch
+
+  approval_pattern:
+
+    compile_as: decision
+
+  rollback_pattern:
+
+    compile_as: rollback
+
+  retry_loop:
+
+    compile_as: retry
+
+  escalation_chain:
+
+    compile_as: escalation
+
+  parallel_fanout:
+
+    compile_as: parallel
+
+  parallel_join:
+
+    compile_as: join
+
+flow_templates:
+
+  standard:
+
+    start:
+      - validate_input
+
+    end:
+      - audit_log
+
+  deployment:
+
+    start:
+      - validate_artifact
+
+    end:
+      - notify_team
+
+  rollback:
+
+    start:
+      - checkpoint
+
+    end:
+      - notify_team
+
+  security:
+
+    start:
+      - risk_assessment
+
+    end:
+      - compliance_record
+
+  incident:
+
+    start:
+      - anomaly_detection
+
+    end:
+      - generate_report
+
+node_templates:
+
+  operation:
+
+    syntax:
+
+      do:
+        operation: "{{operation}}"
+
+  decision:
+
+    syntax:
+
+      decision:
+        expression: "{{condition}}"
+
+        on_true: "{{on_true}}"
+
+        on_false: "{{on_false}}"
+
+failure_handling:
+
+  default:
+
+    retries: 3
+
+    retry_delay_seconds: 30
+
+    on_failure:
+
+      - create_ticket
+
+      - notify_oncall
+
+audit:
+
+  enabled: true
+
+  primitive: audit_log

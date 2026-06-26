@@ -1,0 +1,10 @@
+name: temporal_workflow
+category: custom
+description: "Temporal workflow with activities"
+node_sequence:
+  - {name: start_workflow, type: TASK, params: {input: "object"}}
+  - {name: execute_activity_1, type: TASK, params: {task_queue: "string"}, retry: true, timeout: true}
+  - {name: check_activity_result, type: CONDITION, condition: true}
+  - {name: execute_activity_2, type: TASK, params: {}, retry: true}
+  - {name: complete_workflow, type: TASK, params: {result: "string"}}
+difficulty: ADVANCED

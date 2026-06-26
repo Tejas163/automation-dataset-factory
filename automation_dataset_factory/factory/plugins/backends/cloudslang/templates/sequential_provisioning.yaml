@@ -1,0 +1,10 @@
+name: sequential_provisioning
+category: provisioning
+description: "CloudSlang sequential provisioning flow"
+node_sequence:
+  - {name: validate_params, type: TASK, params: {resource_type: "string", region: "string"}}
+  - {name: provision_resource, type: TASK, params: {resource_type: "string", name: "string"}, retry: true, timeout: true}
+  - {name: verify_status, type: TASK, params: {resource_id: "string"}, retry: true}
+  - {name: notify_complete, type: NOTIFICATION, params: {channel: "string"}}
+difficulty: BEGINNER
+domain_tags: [cloud, provisioning]

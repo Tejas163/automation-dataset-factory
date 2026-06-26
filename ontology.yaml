@@ -1,0 +1,243 @@
+workflow_ontology:
+
+  cloud_compute:
+    - provision_instance
+    - deprovision_instance
+    - start_instance
+    - stop_instance
+    - restart_instance
+    - reboot_instance
+    - vertical_scale_up
+    - vertical_scale_down
+    - horizontal_scale_out
+    - horizontal_scale_in
+    - migrate_instance
+    - resize_disk
+    - attach_volume
+    - detach_volume
+    - create_snapshot
+    - restore_snapshot
+    - update_instance_tags
+    - patch_instance
+    - run_remote_command
+    - validate_instance_health
+
+  cloud_networking:
+    - create_vpc
+    - delete_vpc
+    - create_subnet
+    - delete_subnet
+    - create_route
+    - delete_route
+    - update_route_table
+    - create_security_group
+    - delete_security_group
+    - update_security_rule
+    - block_ip
+    - unblock_ip
+    - block_ip_range
+    - whitelist_ip
+    - open_port
+    - close_port
+    - create_load_balancer
+    - delete_load_balancer
+    - update_dns_record
+    - validate_connectivity
+
+  cloud_storage:
+    - create_bucket
+    - delete_bucket
+    - archive_bucket
+    - restore_bucket
+    - upload_object
+    - download_object
+    - delete_object
+    - copy_object
+    - move_object
+    - enable_versioning
+    - disable_versioning
+    - create_volume
+    - delete_volume
+    - expand_volume
+    - shrink_volume
+    - attach_storage_policy
+    - remove_storage_policy
+    - backup_storage
+    - restore_storage
+    - validate_storage_integrity
+
+  cloud_serverless:
+    - deploy_function
+    - undeploy_function
+    - invoke_function
+    - update_function_code
+    - update_function_configuration
+    - increase_function_memory
+    - decrease_function_memory
+    - increase_timeout
+    - decrease_timeout
+    - update_environment_variables
+    - rotate_function_secret
+    - create_trigger
+    - delete_trigger
+    - pause_trigger
+    - resume_trigger
+    - monitor_function
+    - test_function
+    - rollback_function
+    - publish_function_version
+    - validate_function_health
+
+  cloud_governance:
+    - deprovision_idle_resource
+    - identify_idle_resource
+    - enforce_tagging_policy
+    - remove_noncompliant_resource
+    - generate_cost_report
+    - apply_budget_limit
+    - remove_unused_volume
+    - shutdown_test_environment
+    - schedule_resource_shutdown
+    - schedule_resource_startup
+    - identify_orphaned_resource
+    - archive_unused_resource
+    - enforce_retention_policy
+    - cleanup_expired_resource
+    - validate_compliance
+    - create_cost_anomaly_ticket
+    - notify_resource_owner
+    - update_resource_policy
+    - quarantine_resource
+    - approve_resource_exception
+
+  devops_git:
+    - clone_repository
+    - create_branch
+    - delete_branch
+    - merge_branch
+    - auto_merge_hotfix
+    - rebase_branch
+    - cherry_pick_commit
+    - tag_release
+    - remove_tag
+    - create_pull_request
+    - approve_pull_request
+    - reject_pull_request
+    - resolve_merge_conflict
+    - validate_commit
+    - validate_branch_policy
+    - synchronize_branch
+    - rollback_commit
+    - lock_branch
+    - unlock_branch
+    - generate_release_notes
+
+  devops_pipeline:
+    - trigger_pipeline
+    - cancel_pipeline
+    - rerun_pipeline
+    - deploy_application
+    - rollback_deployment
+    - promote_release
+    - validate_release
+    - run_unit_tests
+    - run_integration_tests
+    - run_smoke_tests
+    - run_security_scan
+    - run_quality_gate
+    - publish_artifact
+    - fetch_artifact
+    - notify_pipeline_status
+    - create_release
+    - approve_release
+    - reject_release
+    - freeze_deployment
+    - unfreeze_deployment
+
+  devops_docker:
+    - build_image
+    - push_image
+    - pull_image
+    - delete_image
+    - scan_image
+    - run_container
+    - stop_container
+    - restart_container
+    - remove_container
+    - analyze_container_logs
+    - cleanup_container_logs
+    - rotate_container_logs
+    - update_container_configuration
+    - scale_container_service
+    - deploy_container_service
+    - rollback_container_service
+    - validate_container_health
+    - attach_container_volume
+    - detach_container_volume
+    - inspect_container
+
+  devops_artifacts:
+    - upload_artifact
+    - download_artifact
+    - purge_artifact_cache
+    - delete_artifact
+    - promote_artifact
+    - archive_artifact
+    - restore_artifact
+    - validate_artifact_integrity
+    - scan_artifact
+    - replicate_artifact
+    - synchronize_repository
+    - remove_corrupted_artifact
+    - create_repository
+    - delete_repository
+    - update_repository_policy
+    - clean_repository
+    - identify_duplicate_artifact
+    - enforce_retention_policy
+    - generate_repository_report
+    - notify_repository_owner
+
+  security_operations:
+    - rotate_secret
+    - revoke_secret
+    - create_secret
+    - update_secret
+    - disable_user
+    - enable_user
+    - lock_account
+    - unlock_account
+    - reset_password
+    - create_access_key
+    - revoke_access_key
+    - rotate_access_key
+    - renew_certificate
+    - force_certificate_reverification
+    - revoke_certificate
+    - deploy_certificate
+    - run_vulnerability_scan
+    - quarantine_endpoint
+    - block_malicious_ip
+    - unblock_malicious_ip
+
+  monitoring_incident:
+    - create_incident
+    - update_incident
+    - close_incident
+    - assign_incident
+    - escalate_incident
+    - acknowledge_alert
+    - suppress_alert
+    - unsuppress_alert
+    - collect_logs
+    - collect_metrics
+    - collect_traces
+    - run_diagnostics
+    - execute_remediation
+    - validate_remediation
+    - generate_postmortem
+    - notify_oncall
+    - notify_stakeholder
+    - create_problem_record
+    - correlate_events
+    - enrich_alert

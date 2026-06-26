@@ -1,0 +1,173 @@
+templates:
+
+  standard_operation:
+
+    description: Generic execution workflow
+
+    nodes:
+      - validate_input
+      - execute_action
+      - validate_state
+      - audit_log
+
+    edges:
+      - [validate_input, execute_action]
+      - [execute_action, validate_state]
+      - [validate_state, audit_log]
+
+  deployment_workflow:
+
+    description: Software deployment pattern
+
+    nodes:
+      - validate_artifact
+      - approval_gate
+      - execute_action
+      - health_check
+      - collect_metrics
+      - notify_team
+
+    edges:
+      - [validate_artifact, approval_gate]
+      - [approval_gate, execute_action]
+      - [execute_action, health_check]
+      - [health_check, collect_metrics]
+      - [collect_metrics, notify_team]
+
+  rollback_workflow:
+
+    description: Safe rollback pattern
+
+    nodes:
+      - checkpoint
+      - execute_action
+      - validate_health
+      - notify_team
+
+    edges:
+      - [checkpoint, execute_action]
+      - [execute_action, validate_health]
+      - [validate_health, notify_team]
+
+    failure_path:
+      - restore_checkpoint
+      - create_ticket
+
+  security_remediation:
+
+    description: Security response workflow
+
+    nodes:
+      - anomaly_detection
+      - risk_assessment
+      - approval_gate
+      - isolate_failure
+      - notify_security_approval
+
+    edges:
+      - [anomaly_detection, risk_assessment]
+      - [risk_assessment, approval_gate]
+      - [approval_gate, isolate_failure]
+      - [isolate_failure, notify_security_approval]
+
+  artifact_publish:
+
+    description: Artifact lifecycle
+
+    nodes:
+      - validate_artifact
+      - validate_checksum
+      - execute_action
+      - audit_log
+
+    edges:
+      - [validate_artifact, validate_checksum]
+      - [validate_checksum, execute_action]
+      - [execute_action, audit_log]
+
+  container_deployment:
+
+    description: Docker deployment
+
+    nodes:
+      - validate_artifact
+      - validate_configuration
+      - execute_action
+      - readiness_check
+      - health_check
+
+    edges:
+      - [validate_artifact, validate_configuration]
+      - [validate_configuration, execute_action]
+      - [execute_action, readiness_check]
+      - [readiness_check, health_check]
+
+  serverless_remediation:
+
+    description: Function timeout remediation
+
+    nodes:
+      - collect_metrics
+      - threshold_check
+      - execute_action
+      - validate_health
+      - audit_log
+
+    edges:
+      - [collect_metrics, threshold_check]
+      - [threshold_check, execute_action]
+      - [execute_action, validate_health]
+      - [validate_health, audit_log]
+
+  governance_cleanup:
+
+    description: Cost optimization
+
+    nodes:
+      - fetch_inventory
+      - collect_metrics
+      - threshold_check
+      - approval_gate
+      - execute_action
+      - update_asset_inventory
+
+    edges:
+      - [fetch_inventory, collect_metrics]
+      - [collect_metrics, threshold_check]
+      - [threshold_check, approval_gate]
+      - [approval_gate, execute_action]
+      - [execute_action, update_asset_inventory]
+
+  git_release_flow:
+
+    description: Release promotion
+
+    nodes:
+      - validate_release_candidate
+      - approval_gate
+      - merge_branch
+      - create_tag
+      - notify_team
+
+    edges:
+      - [validate_release_candidate, approval_gate]
+      - [approval_gate, merge_branch]
+      - [merge_branch, create_tag]
+      - [create_tag, notify_team]
+
+  incident_response:
+
+    description: Monitoring remediation
+
+    nodes:
+      - anomaly_detection
+      - create_ticket
+      - notify_oncall
+      - execute_action
+      - validate_health
+
+    edges:
+      - [anomaly_detection, create_ticket]
+      - [create_ticket, notify_oncall]
+      - [notify_oncall, execute_action]
+      - [execute_action, validate_health]

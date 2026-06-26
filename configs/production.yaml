@@ -1,0 +1,33 @@
+# Automation Dataset Factory V12 - Production Configuration
+num_workflows: 1000000
+batch_size: 1000
+seed: 42
+strategy: "balanced"
+domains:
+  - cloud_compute
+  - cloud_networking
+  - cloud_storage
+  - cloud_governance
+  - cloud_serverless
+  - devops_pipeline
+  - devops_docker
+  - devops_git
+  - devops_artifacts
+  - security_operations
+  - monitoring_incident
+  - database
+  - kubernetes
+  - itsm_servicenow
+  - finops
+validate: true
+repair: true
+deduplicate: true
+output_format: "parquet"
+output_path: "datasets/production_training_data.parquet"
+streaming: true
+checkpoints: true
+checkpoint_frequency: 10000
+llm_paraphrasing: false
+curriculum: true
+verbose: true
+log_level: "INFO"

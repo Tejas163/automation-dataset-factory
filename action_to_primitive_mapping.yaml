@@ -1,0 +1,4202 @@
+action_mappings:
+  provision_instance:
+    category: cloud_compute
+    inputs:
+    - instance_type
+    - image_id
+    - environment
+    - region
+    outputs:
+    - instance_id
+    workflow:
+    - validate_input
+    - validate_capacity
+    - policy_check
+    - execute_action
+    - validate_health
+    - tag_resource
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - validate_input
+      - approval_gate
+      - execute_action
+      - validate_health
+      - notify_owner
+    failure_path:
+    - collect_logs
+    - rollback
+    - create_ticket
+    - notify_oncall
+    success_metrics: &id001
+    - operation_completed
+    estimated_complexity: medium
+    execution_mode: synchronous
+  deprovision_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - update_asset_inventory
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - validate_resource
+      - execute_action
+      - audit_log
+    failure_path:
+    - collect_logs
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  start_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - validate_state
+    - execute_action
+    - readiness_check
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+      - health_check
+    failure_path:
+    - retry
+    - collect_logs
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  stop_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - validate_state
+    - execute_action
+    - validate_state
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restart_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - health_check
+    - execute_action
+    - readiness_check
+    - health_check
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+      - validate_health
+    failure_path:
+    - rollback
+    - collect_logs
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  reboot_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - readiness_check
+    - health_check
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  vertical_scale_up:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - cpu_count
+    - memory_gb
+    outputs:
+    - instance_type
+    workflow:
+    - collect_metrics
+    - validate_capacity
+    - decision_gate
+    - execute_action
+    - validate_health
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - collect_metrics
+      - execute_action
+      - validate_health
+    failure_path:
+    - rollback
+    - collect_logs
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  vertical_scale_down:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - cpu_count
+    - memory_gb
+    outputs:
+    - instance_type
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - approval_gate
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  horizontal_scale_out:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - instance_id
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - execute_action
+    - parallel_fanout
+    - validate_health
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - execute_action
+      - health_check
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  horizontal_scale_in:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - validate_dependency
+    - execute_action
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  migrate_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - region
+    outputs:
+    - instance_id
+    workflow:
+    - validate_resource
+    - fetch_configuration
+    - checkpoint
+    - execute_action
+    - validate_connectivity
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+      - validate_health
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  resize_disk:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - disk_size_gb
+    outputs:
+    - disk_size_gb
+    workflow:
+    - validate_resource
+    - validate_capacity
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  attach_volume:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - validate_dependency
+    - execute_action
+    - validate_configuration
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  detach_volume:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - checkpoint
+    - execute_action
+    - validate_state
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_snapshot:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - snapshot_id
+    workflow:
+    - validate_resource
+    - checkpoint
+    - execute_action
+    - validate_artifact
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - retry
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restore_snapshot:
+    category: cloud_compute
+    inputs:
+    - snapshot_id
+    outputs:
+    - instance_id
+    workflow:
+    - validate_input
+    - validate_artifact
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - validate_artifact
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_instance_tags:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    - tags
+    outputs:
+    - tags
+    workflow:
+    - validate_resource
+    - tag_resource
+    - update_context
+    - audit_log
+    alternatives:
+    - - tag_resource
+      - audit_log
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  patch_instance:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - checkpoint
+    - execute_action
+    - reboot_instance
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+      - validate_health
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  run_remote_command:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - validate_permissions
+    - establish_channel
+    - invoke_command
+    - collect_logs
+    - audit_log
+    alternatives:
+    - - invoke_command
+      - collect_logs
+    failure_path:
+    - close_session
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_instance_health:
+    category: cloud_compute
+    inputs:
+    - instance_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - readiness_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+      - generate_report
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_vpc:
+    category: cloud_networking
+    inputs:
+    - environment
+    - region
+    - cidr_block
+    outputs:
+    - vpc_id
+    workflow:
+    - validate_input
+    - validate_configuration
+    - policy_check
+    - execute_action
+    - validate_connectivity
+    - tag_resource
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - validate_input
+      - execute_action
+      - validate_connectivity
+    failure_path:
+    - rollback
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_vpc:
+    category: cloud_networking
+    inputs:
+    - vpc_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - update_asset_inventory
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_subnet:
+    category: cloud_networking
+    inputs:
+    - vpc_id
+    - cidr_block
+    - availability_zone
+    outputs:
+    - subnet_id
+    workflow:
+    - validate_input
+    - validate_configuration
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - validate_input
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_subnet:
+    category: cloud_networking
+    inputs:
+    - subnet_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_route:
+    category: cloud_networking
+    inputs:
+    - route_table_id
+    - cidr_block
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - validate_policy
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - validate_input
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_route:
+    category: cloud_networking
+    inputs:
+    - route_table_id
+    - cidr_block
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - execute_action
+      - validate_connectivity
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_route_table:
+    category: cloud_networking
+    inputs:
+    - route_table_id
+    outputs:
+    - state
+    workflow:
+    - fetch_configuration
+    - validate_policy
+    - checkpoint
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_security_group:
+    category: cloud_networking
+    inputs:
+    - vpc_id
+    outputs:
+    - security_group_id
+    workflow:
+    - validate_input
+    - policy_check
+    - execute_action
+    - validate_configuration
+    - audit_log
+    alternatives:
+    - - validate_input
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_security_group:
+    category: cloud_networking
+    inputs:
+    - security_group_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - notify_oncall
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_security_rule:
+    category: cloud_networking
+    inputs:
+    - security_group_id
+    - port
+    - protocol
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - compliance_check
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    - notify_team
+    alternatives:
+    - - validate_policy
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  block_ip:
+    category: cloud_networking
+    inputs:
+    - ip_address
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - policy_check
+    - execute_action
+    - collect_metrics
+    - audit_log
+    - notify_oncall
+    alternatives:
+    - - validate_input
+      - execute_action
+      - audit_log
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  unblock_ip:
+    category: cloud_networking
+    inputs:
+    - ip_address
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - approval_gate
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - validate_input
+      - execute_action
+    failure_path:
+    - notify_team
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  block_ip_range:
+    category: cloud_networking
+    inputs:
+    - cidr_block
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - risk_assessment
+    - policy_check
+    - execute_action
+    - collect_metrics
+    - audit_log
+    - notify_oncall
+    alternatives:
+    - - risk_assessment
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  whitelist_ip:
+    category: cloud_networking
+    inputs:
+    - ip_address
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - approval_gate
+    - compliance_check
+    - execute_action
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - notify_security_approval
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  open_port:
+    category: cloud_networking
+    inputs:
+    - security_group_id
+    - port
+    - protocol
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - approval_gate
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  close_port:
+    category: cloud_networking
+    inputs:
+    - security_group_id
+    - port
+    - protocol
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - execute_action
+      - validate_connectivity
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_load_balancer:
+    category: cloud_networking
+    inputs:
+    - environment
+    - region
+    outputs:
+    - resource_id
+    workflow:
+    - validate_input
+    - validate_capacity
+    - execute_action
+    - health_check
+    - validate_connectivity
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - execute_action
+      - health_check
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_load_balancer:
+    category: cloud_networking
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_dns_record:
+    category: cloud_networking
+    inputs:
+    - dns_record
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - validate_configuration
+    - execute_action
+    - status_poll
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - execute_action
+      - status_poll
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_connectivity:
+    category: cloud_networking
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - validate_connectivity
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+      - generate_report
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_bucket:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - region
+    - storage_class
+    outputs:
+    - bucket_name
+    workflow:
+    - validate_input
+    - validate_policy
+    - execute_action
+    - validate_configuration
+    - tag_resource
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - validate_input
+      - execute_action
+      - audit_log
+    failure_path:
+    - rollback
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_bucket:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - update_asset_inventory
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  archive_bucket:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - compliance_check
+    - archive_data
+    - execute_action
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - archive_data
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restore_bucket:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - validate_policy
+    - execute_action
+    - validate_integrity
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  upload_object:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - object_key
+    outputs:
+    - object_key
+    workflow:
+    - validate_input
+    - validate_permissions
+    - transfer_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - transfer_file
+      - validate_checksum
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  download_object:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - object_key
+    outputs:
+    - object_key
+    workflow:
+    - validate_permissions
+    - retrieve_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - retrieve_file
+    failure_path:
+    - retry
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_object:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - object_key
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  copy_object:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - object_key
+    outputs:
+    - object_key
+    workflow:
+    - validate_resource
+    - transfer_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - transfer_file
+      - validate_checksum
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  move_object:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    - object_key
+    outputs:
+    - object_key
+    workflow:
+    - validate_resource
+    - checkpoint
+    - transfer_file
+    - validate_checksum
+    - execute_action
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - transfer_file
+    failure_path:
+    - restore_checkpoint
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  enable_versioning:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  disable_versioning:
+    category: cloud_storage
+    inputs:
+    - bucket_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_volume:
+    category: cloud_storage
+    inputs:
+    - disk_size_gb
+    - region
+    outputs:
+    - volume_id
+    workflow:
+    - validate_input
+    - validate_capacity
+    - execute_action
+    - validate_health
+    - tag_resource
+    - audit_log
+    alternatives:
+    - - validate_input
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_volume:
+    category: cloud_storage
+    inputs:
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  expand_volume:
+    category: cloud_storage
+    inputs:
+    - volume_id
+    - disk_size_gb
+    outputs:
+    - disk_size_gb
+    workflow:
+    - validate_resource
+    - validate_capacity
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - validate_capacity
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  shrink_volume:
+    category: cloud_storage
+    inputs:
+    - volume_id
+    - disk_size_gb
+    outputs:
+    - disk_size_gb
+    workflow:
+    - validate_resource
+    - approval_gate
+    - checkpoint
+    - execute_action
+    - validate_integrity
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  attach_storage_policy:
+    category: cloud_storage
+    inputs:
+    - policy_name
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - execute_action
+    - compliance_record
+    - audit_log
+    alternatives:
+    - - validate_policy
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  remove_storage_policy:
+    category: cloud_storage
+    inputs:
+    - policy_name
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  backup_storage:
+    category: cloud_storage
+    inputs:
+    - volume_id
+    outputs:
+    - snapshot_id
+    workflow:
+    - validate_resource
+    - checkpoint
+    - execute_action
+    - validate_checksum
+    - archive_data
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+      - validate_checksum
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restore_storage:
+    category: cloud_storage
+    inputs:
+    - snapshot_id
+    outputs:
+    - volume_id
+    workflow:
+    - validate_artifact
+    - execute_action
+    - validate_integrity
+    - validate_health
+    - audit_log
+    alternatives:
+    - - validate_artifact
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_storage_integrity:
+    category: cloud_storage
+    inputs:
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - validate_checksum
+    - validate_integrity
+    - generate_report
+    - audit_log
+    alternatives:
+    - - validate_checksum
+      - generate_report
+    failure_path:
+    - create_ticket
+    - notify_owner
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  deploy_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - runtime
+    outputs:
+    - function_name
+    workflow:
+    - validate_input
+    - validate_artifact
+    - execute_action
+    - validate_configuration
+    - test_function
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - validate_artifact
+      - execute_action
+      - test_function
+    failure_path:
+    - rollback
+    - collect_logs
+    - create_ticket
+    success_metrics:
+    - deployment_successful
+    estimated_complexity: medium
+    execution_mode: synchronous
+  undeploy_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - function_removed
+    estimated_complexity: low
+    execution_mode: synchronous
+  invoke_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - execution_id
+    workflow:
+    - validate_resource
+    - execute_action
+    - monitor_execution
+    - collect_metrics
+    - audit_log
+    alternatives:
+    - - execute_action
+      - monitor_execution
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics:
+    - invocation_completed
+    estimated_complexity: low
+    execution_mode: asynchronous
+  update_function_code:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - checkpoint
+    - execute_action
+    - test_function
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics:
+    - code_updated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_function_configuration:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_configuration
+    - checkpoint
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - validate_configuration
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics:
+    - configuration_updated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  increase_function_memory:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - memory_mb
+    outputs:
+    - memory_mb
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - execute_action
+    - validate_health
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - collect_metrics
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics:
+    - timeout_reduced
+    estimated_complexity: low
+    execution_mode: synchronous
+  decrease_function_memory:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - memory_mb
+    outputs:
+    - memory_mb
+    workflow:
+    - collect_metrics
+    - approval_gate
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - cost_reduced
+    estimated_complexity: low
+    execution_mode: synchronous
+  increase_timeout:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - timeout_seconds
+    outputs:
+    - timeout_seconds
+    workflow:
+    - collect_metrics
+    - execute_action
+    - monitor_execution
+    - audit_log
+    alternatives:
+    - - execute_action
+      - monitor_execution
+    failure_path:
+    - rollback
+    success_metrics:
+    - timeout_resolved
+    estimated_complexity: low
+    execution_mode: synchronous
+  decrease_timeout:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - timeout_seconds
+    outputs:
+    - timeout_seconds
+    workflow:
+    - approval_gate
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - execution_optimized
+    estimated_complexity: low
+    execution_mode: synchronous
+  update_environment_variables:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_configuration
+    - checkpoint
+    - execute_action
+    - test_function
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    success_metrics:
+    - variables_updated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  rotate_function_secret:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - secret_name
+    outputs:
+    - state
+    workflow:
+    - verify_secret
+    - rotate_secret
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - rotate_secret
+      - execute_action
+    failure_path:
+    - rollback
+    - notify_security_approval
+    success_metrics:
+    - secret_rotated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_trigger:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    - trigger_name
+    outputs:
+    - trigger_name
+    workflow:
+    - validate_configuration
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - trigger_created
+    estimated_complexity: low
+    execution_mode: synchronous
+  delete_trigger:
+    category: cloud_serverless
+    inputs:
+    - trigger_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - trigger_removed
+    estimated_complexity: low
+    execution_mode: synchronous
+  pause_trigger:
+    category: cloud_serverless
+    inputs:
+    - trigger_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - trigger_paused
+    estimated_complexity: low
+    execution_mode: synchronous
+  resume_trigger:
+    category: cloud_serverless
+    inputs:
+    - trigger_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - validate_connectivity
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - trigger_active
+    estimated_complexity: low
+    execution_mode: synchronous
+  monitor_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - collect_logs
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - monitoring_complete
+    estimated_complexity: low
+    execution_mode: asynchronous
+  test_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - invoke_function
+    - monitor_execution
+    - validate_health
+    - audit_log
+    alternatives:
+    - - invoke_function
+      - validate_health
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - test_passed
+    estimated_complexity: low
+    execution_mode: synchronous
+  rollback_function:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - checkpoint
+    - execute_action
+    - validate_health
+    - audit_log
+    - notify_team
+    alternatives:
+    - - execute_action
+      - validate_health
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - rollback_successful
+    estimated_complexity: medium
+    execution_mode: synchronous
+  publish_function_version:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - execute_action
+    - tag_resource
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - version_published
+    estimated_complexity: low
+    execution_mode: synchronous
+  validate_function_health:
+    category: cloud_serverless
+    inputs:
+    - function_name
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - readiness_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - health_validated
+    estimated_complexity: low
+    execution_mode: synchronous
+  deprovision_idle_resource:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - approval_required_check
+    - execute_action
+    - update_asset_inventory
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - threshold_check
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics:
+    - resource_removed
+    estimated_complexity: medium
+    execution_mode: synchronous
+  identify_idle_resource:
+    category: cloud_governance
+    inputs:
+    - environment
+    outputs:
+    - resource_id
+    workflow:
+    - fetch_inventory
+    - collect_metrics
+    - threshold_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - idle_resources_identified
+    estimated_complexity: low
+    execution_mode: asynchronous
+  enforce_tagging_policy:
+    category: cloud_governance
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - fetch_inventory
+    - validate_policy
+    - apply_policy
+    - audit_log
+    - notify_team
+    alternatives:
+    - - validate_policy
+      - apply_policy
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - compliance_improved
+    estimated_complexity: medium
+    execution_mode: synchronous
+  remove_noncompliant_resource:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - compliance_assessment
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - compliance_assessment
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics:
+    - resource_removed
+    estimated_complexity: high
+    execution_mode: synchronous
+  generate_cost_report:
+    category: cloud_governance
+    inputs:
+    - environment
+    outputs:
+    - report
+    workflow:
+    - fetch_inventory
+    - collect_metrics
+    - aggregate_data
+    - generate_report
+    - notify_stakeholder
+    alternatives:
+    - - collect_metrics
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - report_generated
+    estimated_complexity: low
+    execution_mode: asynchronous
+  apply_budget_limit:
+    category: cloud_governance
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - apply_policy
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - apply_policy
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - budget_limit_enforced
+    estimated_complexity: medium
+    execution_mode: synchronous
+  remove_unused_volume:
+    category: cloud_governance
+    inputs:
+    - volume_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - resolve_dependency
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_resource
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - unused_volume_removed
+    estimated_complexity: medium
+    execution_mode: synchronous
+  shutdown_test_environment:
+    category: cloud_governance
+    inputs:
+    - environment
+    outputs:
+    - state
+    workflow:
+    - validate_environment
+    - execute_action
+    - validate_state
+    - audit_log
+    - notify_team
+    alternatives:
+    - - execute_action
+      - validate_state
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - environment_shutdown
+    estimated_complexity: medium
+    execution_mode: synchronous
+  schedule_resource_shutdown:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    - schedule_time
+    outputs:
+    - schedule_id
+    workflow:
+    - validate_input
+    - schedule_execution
+    - audit_log
+    alternatives:
+    - - schedule_execution
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - shutdown_scheduled
+    estimated_complexity: low
+    execution_mode: asynchronous
+  schedule_resource_startup:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    - schedule_time
+    outputs:
+    - schedule_id
+    workflow:
+    - validate_input
+    - schedule_execution
+    - audit_log
+    alternatives:
+    - - schedule_execution
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - startup_scheduled
+    estimated_complexity: low
+    execution_mode: asynchronous
+  identify_orphaned_resource:
+    category: cloud_governance
+    inputs:
+    - environment
+    outputs:
+    - resource_id
+    workflow:
+    - fetch_inventory
+    - resolve_owner
+    - conflict_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - resolve_owner
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - orphaned_resources_identified
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  archive_unused_resource:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - archive_data
+    - execute_action
+    - audit_log
+    alternatives:
+    - - archive_data
+      - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - resource_archived
+    estimated_complexity: medium
+    execution_mode: synchronous
+  enforce_retention_policy:
+    category: cloud_governance
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - apply_policy
+    - compliance_record
+    - audit_log
+    alternatives:
+    - - apply_policy
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - retention_enforced
+    estimated_complexity: medium
+    execution_mode: synchronous
+  cleanup_expired_resource:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - threshold_check
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - expired_resource_removed
+    estimated_complexity: low
+    execution_mode: synchronous
+  validate_compliance:
+    category: cloud_governance
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - compliance_assessment
+    - generate_report
+    - audit_log
+    alternatives:
+    - - compliance_assessment
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - compliance_validated
+    estimated_complexity: low
+    execution_mode: asynchronous
+  create_cost_anomaly_ticket:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - ticket_id
+    workflow:
+    - anomaly_detection
+    - create_ticket
+    - notify_owner
+    - audit_log
+    alternatives:
+    - - create_ticket
+      - notify_owner
+    failure_path:
+    - notify_oncall
+    success_metrics:
+    - ticket_created
+    estimated_complexity: low
+    execution_mode: asynchronous
+  notify_resource_owner:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - resolve_owner
+    - notify_owner
+    - audit_log
+    alternatives:
+    - - notify_owner
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - owner_notified
+    estimated_complexity: low
+    execution_mode: asynchronous
+  update_resource_policy:
+    category: cloud_governance
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - checkpoint
+    - apply_policy
+    - audit_log
+    alternatives:
+    - - apply_policy
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics:
+    - policy_updated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  quarantine_resource:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - risk_assessment
+    - execute_action
+    - isolate_failure
+    - audit_log
+    - notify_oncall
+    alternatives:
+    - - execute_action
+      - isolate_failure
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - resource_quarantined
+    estimated_complexity: high
+    execution_mode: synchronous
+  approve_resource_exception:
+    category: cloud_governance
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - compliance_assessment
+    - approval_gate
+    - compliance_record
+    - audit_log
+    alternatives:
+    - - approval_gate
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - exception_approved
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_branch:
+    category: devops_git
+    inputs:
+    - repository
+    - branch
+    outputs:
+    - branch
+    workflow:
+    - validate_input
+    - fetch_metadata
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+      - audit_log
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - branch_created
+    estimated_complexity: low
+    execution_mode: synchronous
+  delete_branch:
+    category: devops_git
+    inputs:
+    - repository
+    - branch
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - branch_deleted
+    estimated_complexity: low
+    execution_mode: synchronous
+  merge_branch:
+    category: devops_git
+    inputs:
+    - repository
+    - source_branch
+    - target_branch
+    outputs:
+    - commit_hash
+    workflow:
+    - validate_input
+    - conflict_check
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - conflict_check
+      - execute_action
+    failure_path:
+    - create_ticket
+    - notify_team
+    success_metrics:
+    - merge_successful
+    estimated_complexity: medium
+    execution_mode: synchronous
+  auto_merge_hotfix:
+    category: devops_git
+    inputs:
+    - repository
+    - source_branch
+    - target_branch
+    outputs:
+    - commit_hash
+    workflow:
+    - validate_input
+    - validate_health
+    - approval_gate
+    - execute_action
+    - test_function
+    - audit_log
+    - notify_team
+    alternatives:
+    - - validate_health
+      - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics:
+    - hotfix_promoted
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_pull_request:
+    category: devops_git
+    inputs:
+    - repository
+    - source_branch
+    - target_branch
+    outputs:
+    - pull_request_id
+    workflow:
+    - validate_input
+    - execute_action
+    - assign_task
+    - notify_team
+    - audit_log
+    alternatives:
+    - - execute_action
+      - notify_team
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pr_created
+    estimated_complexity: low
+    execution_mode: synchronous
+  approve_pull_request:
+    category: devops_git
+    inputs:
+    - pull_request_id
+    outputs:
+    - state
+    workflow:
+    - manual_review
+    - approval_gate
+    - audit_log
+    alternatives:
+    - - approval_gate
+    failure_path:
+    - reject_task
+    success_metrics:
+    - pr_approved
+    estimated_complexity: low
+    execution_mode: human_in_loop
+  reject_pull_request:
+    category: devops_git
+    inputs:
+    - pull_request_id
+    outputs:
+    - state
+    workflow:
+    - manual_review
+    - reject_task
+    - notify_owner
+    - audit_log
+    alternatives:
+    - - reject_task
+    failure_path:
+    - escalate_task
+    success_metrics:
+    - pr_rejected
+    estimated_complexity: low
+    execution_mode: human_in_loop
+  cherry_pick_commit:
+    category: devops_git
+    inputs:
+    - repository
+    - commit_hash
+    outputs:
+    - commit_hash
+    workflow:
+    - validate_input
+    - conflict_check
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - rollback
+    - create_ticket
+    success_metrics:
+    - commit_applied
+    estimated_complexity: medium
+    execution_mode: synchronous
+  revert_commit:
+    category: devops_git
+    inputs:
+    - repository
+    - commit_hash
+    outputs:
+    - commit_hash
+    workflow:
+    - checkpoint
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    success_metrics:
+    - commit_reverted
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_tag:
+    category: devops_git
+    inputs:
+    - repository
+    - tag_name
+    outputs:
+    - tag_name
+    workflow:
+    - validate_input
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - tag_created
+    estimated_complexity: low
+    execution_mode: synchronous
+  delete_tag:
+    category: devops_git
+    inputs:
+    - repository
+    - tag_name
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - tag_deleted
+    estimated_complexity: low
+    execution_mode: synchronous
+  sync_repository:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - state
+    workflow:
+    - fetch_metadata
+    - synchronize_state
+    - validate_health
+    - audit_log
+    alternatives:
+    - - synchronize_state
+    failure_path:
+    - retry
+    success_metrics:
+    - repo_synced
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  fork_repository:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - repository
+    workflow:
+    - validate_input
+    - replicate_resource
+    - audit_log
+    alternatives:
+    - - replicate_resource
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - repo_forked
+    estimated_complexity: low
+    execution_mode: synchronous
+  archive_repository:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - archive_data
+    - audit_log
+    alternatives:
+    - - archive_data
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - repo_archived
+    estimated_complexity: low
+    execution_mode: synchronous
+  restore_repository:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - validate_integrity
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - repo_restored
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_branch_policy:
+    category: devops_git
+    inputs:
+    - branch
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - compliance_assessment
+    - audit_log
+    alternatives:
+    - - validate_policy
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - policy_validated
+    estimated_complexity: low
+    execution_mode: synchronous
+  scan_commit_security:
+    category: devops_git
+    inputs:
+    - commit_hash
+    outputs:
+    - state
+    workflow:
+    - validate_signature
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - anomaly_detection
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - commit_scanned
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  validate_release_candidate:
+    category: devops_git
+    inputs:
+    - branch
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - validate_health
+    - generate_report
+    - audit_log
+    alternatives:
+    - - validate_health
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - candidate_validated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  generate_release_notes:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - artifact_version
+    workflow:
+    - fetch_metadata
+    - aggregate_data
+    - generate_report
+    - notify_team
+    alternatives:
+    - - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - release_notes_generated
+    estimated_complexity: low
+    execution_mode: asynchronous
+  validate_repository_health:
+    category: devops_git
+    inputs:
+    - repository
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - validate_integrity
+    - generate_report
+    - audit_log
+    alternatives:
+    - - validate_integrity
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - repo_healthy
+    estimated_complexity: low
+    execution_mode: asynchronous
+  start_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - execution_id
+    workflow:
+    - validate_input
+    - execute_action
+    - monitor_execution
+    - audit_log
+    alternatives:
+    - - execute_action
+      - monitor_execution
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_started
+    estimated_complexity: low
+    execution_mode: asynchronous
+  stop_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_stopped
+    estimated_complexity: low
+    execution_mode: synchronous
+  restart_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - execution_id
+    workflow:
+    - stop_pipeline
+    - start_pipeline
+    - monitor_execution
+    - audit_log
+    alternatives:
+    - - execute_action
+      - monitor_execution
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_restarted
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  validate_build:
+    category: devops_pipeline
+    inputs:
+    - build_id
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - validate_artifact
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - build_validated
+    estimated_complexity: low
+    execution_mode: synchronous
+  package_artifact:
+    category: devops_pipeline
+    inputs:
+    - build_id
+    outputs:
+    - artifact_version
+    workflow:
+    - aggregate_data
+    - compress_data
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - compress_data
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - artifact_packaged
+    estimated_complexity: medium
+    execution_mode: synchronous
+  publish_artifact:
+    category: devops_pipeline
+    inputs:
+    - artifact_version
+    outputs:
+    - artifact_id
+    workflow:
+    - validate_artifact
+    - execute_action
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - artifact_published
+    estimated_complexity: low
+    execution_mode: synchronous
+  promote_artifact:
+    category: devops_pipeline
+    inputs:
+    - artifact_version
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - validate_artifact
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_artifact
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - artifact_promoted
+    estimated_complexity: medium
+    execution_mode: synchronous
+  deploy_release:
+    category: devops_pipeline
+    inputs:
+    - release_id
+    outputs:
+    - deployment_id
+    workflow:
+    - approval_gate
+    - execute_action
+    - validate_health
+    - collect_metrics
+    - audit_log
+    - notify_team
+    alternatives:
+    - - execute_action
+      - validate_health
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics:
+    - deployment_successful
+    estimated_complexity: high
+    execution_mode: synchronous
+  rollback_deployment:
+    category: devops_pipeline
+    inputs:
+    - deployment_id
+    - commit_hash
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - fetch_metadata
+    - execute_action
+    - health_check
+    - collect_metrics
+    - audit_log
+    - notify_team
+    alternatives:
+    - - execute_action
+      - health_check
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics:
+    - rollback_successful
+    estimated_complexity: high
+    execution_mode: synchronous
+  validate_deployment:
+    category: devops_pipeline
+    inputs:
+    - deployment_id
+    outputs:
+    - state
+    workflow:
+    - health_check
+    - collect_metrics
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - deployment_validated
+    estimated_complexity: low
+    execution_mode: asynchronous
+  run_integration_tests:
+    category: devops_pipeline
+    inputs:
+    - build_id
+    outputs:
+    - state
+    workflow:
+    - execute_action
+    - monitor_execution
+    - generate_report
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - tests_passed
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  run_security_scan:
+    category: devops_pipeline
+    inputs:
+    - build_id
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - anomaly_detection
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - security_scan_complete
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  approve_release:
+    category: devops_pipeline
+    inputs:
+    - release_id
+    outputs:
+    - state
+    workflow:
+    - manual_review
+    - approval_gate
+    - audit_log
+    alternatives:
+    - - approval_gate
+    failure_path:
+    - reject_task
+    success_metrics:
+    - release_approved
+    estimated_complexity: low
+    execution_mode: human_in_loop
+  reject_release:
+    category: devops_pipeline
+    inputs:
+    - release_id
+    outputs:
+    - state
+    workflow:
+    - manual_review
+    - reject_task
+    - notify_team
+    - audit_log
+    alternatives:
+    - - reject_task
+    failure_path:
+    - escalate_task
+    success_metrics:
+    - release_rejected
+    estimated_complexity: low
+    execution_mode: human_in_loop
+  pause_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - state
+    workflow:
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_paused
+    estimated_complexity: low
+    execution_mode: synchronous
+  resume_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - state
+    workflow:
+    - execute_action
+    - monitor_execution
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_resumed
+    estimated_complexity: low
+    execution_mode: synchronous
+  retry_failed_stage:
+    category: devops_pipeline
+    inputs:
+    - execution_id
+    outputs:
+    - state
+    workflow:
+    - collect_logs
+    - retry
+    - monitor_execution
+    - audit_log
+    alternatives:
+    - - retry
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - stage_recovered
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  create_release:
+    category: devops_pipeline
+    inputs:
+    - artifact_version
+    outputs:
+    - release_id
+    workflow:
+    - validate_artifact
+    - execute_action
+    - tag_resource
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - release_created
+    estimated_complexity: low
+    execution_mode: synchronous
+  archive_pipeline:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - state
+    workflow:
+    - archive_data
+    - audit_log
+    alternatives:
+    - - archive_data
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_archived
+    estimated_complexity: low
+    execution_mode: synchronous
+  validate_pipeline_health:
+    category: devops_pipeline
+    inputs:
+    - pipeline_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - pipeline_healthy
+    estimated_complexity: low
+    execution_mode: asynchronous
+  start_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - readiness_check
+    - audit_log
+    alternatives:
+    - - execute_action
+      - readiness_check
+    failure_path:
+    - retry
+    - notify_oncall
+    success_metrics:
+    - container_started
+    estimated_complexity: low
+    execution_mode: synchronous
+  stop_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - validate_state
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - container_stopped
+    estimated_complexity: low
+    execution_mode: synchronous
+  restart_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - health_check
+    - execute_action
+    - readiness_check
+    - collect_logs
+    - audit_log
+    alternatives:
+    - - execute_action
+      - readiness_check
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics:
+    - container_restarted
+    estimated_complexity: medium
+    execution_mode: synchronous
+  remove_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - container_removed
+    estimated_complexity: low
+    execution_mode: synchronous
+  scale_container_replicas:
+    category: devops_docker
+    inputs:
+    - container_name
+    - replica_count
+    outputs:
+    - replica_count
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - collect_metrics
+      - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - replicas_scaled
+    estimated_complexity: medium
+    execution_mode: synchronous
+  update_container_image:
+    category: devops_docker
+    inputs:
+    - container_name
+    - image_tag
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - checkpoint
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics:
+    - image_updated
+    estimated_complexity: high
+    execution_mode: synchronous
+  rollback_container_image:
+    category: devops_docker
+    inputs:
+    - container_name
+    outputs:
+    - state
+    workflow:
+    - checkpoint
+    - execute_action
+    - validate_health
+    - notify_team
+    - audit_log
+    alternatives:
+    - - execute_action
+      - validate_health
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - rollback_successful
+    estimated_complexity: medium
+    execution_mode: synchronous
+  analyze_container_logs:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - report
+    workflow:
+    - collect_logs
+    - aggregate_data
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - collect_logs
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - analysis_complete
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  cleanup_container_logs:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - collect_logs
+    - archive_data
+    - execute_action
+    - audit_log
+    alternatives:
+    - - archive_data
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - logs_cleaned
+    estimated_complexity: low
+    execution_mode: synchronous
+  prune_unused_images:
+    category: devops_docker
+    inputs:
+    - cluster_name
+    outputs:
+    - state
+    workflow:
+    - fetch_inventory
+    - threshold_check
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - images_pruned
+    estimated_complexity: low
+    execution_mode: synchronous
+  deploy_container:
+    category: devops_docker
+    inputs:
+    - image_name
+    - image_tag
+    - cluster_name
+    outputs:
+    - container_id
+    workflow:
+    - validate_artifact
+    - validate_configuration
+    - execute_action
+    - readiness_check
+    - health_check
+    - audit_log
+    - notify_team
+    alternatives:
+    - - execute_action
+      - health_check
+    failure_path:
+    - rollback
+    - notify_oncall
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  create_container_image:
+    category: devops_docker
+    inputs:
+    - repository
+    outputs:
+    - image_name
+    workflow:
+    - fetch_metadata
+    - execute_action
+    - validate_artifact
+    - audit_log
+    alternatives:
+    - - execute_action
+      - validate_artifact
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  push_container_image:
+    category: devops_docker
+    inputs:
+    - image_name
+    - image_tag
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - transfer_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - transfer_file
+    failure_path:
+    - retry
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  pull_container_image:
+    category: devops_docker
+    inputs:
+    - image_name
+    - image_tag
+    outputs:
+    - state
+    workflow:
+    - retrieve_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - retrieve_file
+    failure_path:
+    - retry
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_container_health:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - readiness_check
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  inspect_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - report
+    workflow:
+    - fetch_metadata
+    - collect_metrics
+    - generate_report
+    - audit_log
+    alternatives:
+    - - fetch_metadata
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  execute_container_command:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - state
+    workflow:
+    - validate_permissions
+    - establish_channel
+    - invoke_command
+    - collect_logs
+    - audit_log
+    alternatives:
+    - - invoke_command
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  export_container_logs:
+    category: devops_docker
+    inputs:
+    - container_id
+    outputs:
+    - artifact_id
+    workflow:
+    - collect_logs
+    - archive_data
+    - transfer_file
+    - audit_log
+    alternatives:
+    - - collect_logs
+      - transfer_file
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  migrate_container:
+    category: devops_docker
+    inputs:
+    - container_id
+    - cluster_name
+    outputs:
+    - container_id
+    workflow:
+    - checkpoint
+    - execute_action
+    - validate_connectivity
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_cluster_health:
+    category: devops_docker
+    inputs:
+    - cluster_name
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - health_check
+      - anomaly_detection
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  publish_package:
+    category: devops_artifacts
+    inputs:
+    - repository_name
+    - package_name
+    - package_version
+    outputs:
+    - artifact_id
+    workflow:
+    - validate_artifact
+    - validate_checksum
+    - execute_action
+    - audit_log
+    - notify_team
+    alternatives:
+    - - validate_artifact
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  download_package:
+    category: devops_artifacts
+    inputs:
+    - repository_name
+    - package_name
+    outputs:
+    - artifact_id
+    workflow:
+    - retrieve_file
+    - validate_checksum
+    - audit_log
+    alternatives:
+    - - retrieve_file
+    failure_path:
+    - retry
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  delete_package:
+    category: devops_artifacts
+    inputs:
+    - repository_name
+    - package_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  promote_package:
+    category: devops_artifacts
+    inputs:
+    - package_name
+    - package_version
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - validate_artifact
+    - execute_action
+    - audit_log
+    alternatives:
+    - - validate_artifact
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  rollback_package:
+    category: devops_artifacts
+    inputs:
+    - package_name
+    - package_version
+    outputs:
+    - state
+    workflow:
+    - checkpoint
+    - execute_action
+    - validate_artifact
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  purge_cache:
+    category: devops_artifacts
+    inputs:
+    - repository_name
+    - package_name
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - invalidate_cache
+    - audit_log
+    - notify_team
+    alternatives:
+    - - invalidate_cache
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  rebuild_metadata:
+    category: devops_artifacts
+    inputs:
+    - repository_name
+    outputs:
+    - state
+    workflow:
+    - fetch_metadata
+    - execute_action
+    - validate_configuration
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_package_integrity:
+    category: devops_artifacts
+    inputs:
+    - package_name
+    - package_version
+    outputs:
+    - state
+    workflow:
+    - validate_checksum
+    - validate_signature
+    - generate_report
+    - audit_log
+    alternatives:
+    - - validate_checksum
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  quarantine_package:
+    category: devops_artifacts
+    inputs:
+    - package_name
+    outputs:
+    - state
+    workflow:
+    - anomaly_detection
+    - isolate_failure
+    - audit_log
+    - notify_security_approval
+    alternatives:
+    - - isolate_failure
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restore_package:
+    category: devops_artifacts
+    inputs:
+    - artifact_id
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - execute_action
+    - validate_integrity
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  quarantine_endpoint:
+    category: security_operations
+    inputs:
+    - endpoint_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - risk_assessment
+    - isolate_failure
+    - audit_log
+    - notify_security_approval
+    alternatives:
+    - - risk_assessment
+      - isolate_failure
+    failure_path:
+    - create_ticket
+    - notify_oncall
+    success_metrics:
+    - endpoint_quarantined
+    estimated_complexity: high
+    execution_mode: synchronous
+  unblock_endpoint:
+    category: security_operations
+    inputs:
+    - endpoint_id
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - validate_health
+    - execute_action
+    - audit_log
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - endpoint_restored
+    estimated_complexity: medium
+    execution_mode: synchronous
+  block_ip_address:
+    category: security_operations
+    inputs:
+    - ip_address
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - risk_assessment
+    - execute_action
+    - audit_log
+    - notify_team
+    alternatives:
+    - - risk_assessment
+      - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - ip_blocked
+    estimated_complexity: low
+    execution_mode: synchronous
+  unblock_ip_address:
+    category: security_operations
+    inputs:
+    - ip_address
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - ip_unblocked
+    estimated_complexity: low
+    execution_mode: synchronous
+  disable_user_account:
+    category: security_operations
+    inputs:
+    - user_id
+    outputs:
+    - state
+    workflow:
+    - risk_assessment
+    - approval_gate
+    - execute_action
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - approval_gate
+      - execute_action
+    failure_path:
+    - rollback
+    success_metrics:
+    - account_disabled
+    estimated_complexity: medium
+    execution_mode: synchronous
+  enable_user_account:
+    category: security_operations
+    inputs:
+    - user_id
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - account_enabled
+    estimated_complexity: low
+    execution_mode: synchronous
+  rotate_credentials:
+    category: security_operations
+    inputs:
+    - credential_id
+    outputs:
+    - state
+    workflow:
+    - verify_secret
+    - rotate_secret
+    - validate_health
+    - audit_log
+    alternatives:
+    - - rotate_secret
+    failure_path:
+    - rollback
+    success_metrics:
+    - credentials_rotated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  revoke_credentials:
+    category: security_operations
+    inputs:
+    - credential_id
+    outputs:
+    - state
+    workflow:
+    - validate_resource
+    - execute_action
+    - audit_log
+    - notify_owner
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - credentials_revoked
+    estimated_complexity: low
+    execution_mode: synchronous
+  scan_vulnerability:
+    category: security_operations
+    inputs:
+    - resource_id
+    outputs:
+    - report
+    workflow:
+    - collect_metrics
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    alternatives:
+    - - anomaly_detection
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - scan_complete
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  patch_vulnerability:
+    category: security_operations
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - validate_artifact
+    - checkpoint
+    - execute_action
+    - validate_health
+    - audit_log
+    alternatives:
+    - - checkpoint
+      - execute_action
+    failure_path:
+    - restore_checkpoint
+    - rollback
+    success_metrics:
+    - vulnerability_patched
+    estimated_complexity: high
+    execution_mode: synchronous
+  isolate_host:
+    category: security_operations
+    inputs:
+    - host_id
+    outputs:
+    - state
+    workflow:
+    - risk_assessment
+    - isolate_failure
+    - notify_security_approval
+    - audit_log
+    alternatives:
+    - - isolate_failure
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - host_isolated
+    estimated_complexity: high
+    execution_mode: synchronous
+  restore_host:
+    category: security_operations
+    inputs:
+    - host_id
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - validate_health
+    - execute_action
+    - audit_log
+    alternatives:
+    - - execute_action
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - host_restored
+    estimated_complexity: medium
+    execution_mode: synchronous
+  investigate_incident:
+    category: security_operations
+    inputs:
+    - incident_id
+    outputs:
+    - report
+    workflow:
+    - collect_logs
+    - aggregate_data
+    - risk_assessment
+    - generate_report
+    - audit_log
+    alternatives:
+    - - collect_logs
+      - generate_report
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - investigation_complete
+    estimated_complexity: high
+    execution_mode: asynchronous
+  create_security_case:
+    category: security_operations
+    inputs:
+    - alert_id
+    outputs:
+    - ticket_id
+    workflow:
+    - create_ticket
+    - assign_task
+    - notify_team
+    - audit_log
+    alternatives:
+    - - create_ticket
+    failure_path:
+    - escalate_task
+    success_metrics:
+    - case_created
+    estimated_complexity: low
+    execution_mode: asynchronous
+  close_security_case:
+    category: security_operations
+    inputs:
+    - ticket_id
+    outputs:
+    - state
+    workflow:
+    - validate_health
+    - compliance_record
+    - audit_log
+    alternatives:
+    - - compliance_record
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - case_closed
+    estimated_complexity: low
+    execution_mode: synchronous
+  enforce_security_policy:
+    category: security_operations
+    inputs:
+    - policy_name
+    outputs:
+    - state
+    workflow:
+    - validate_policy
+    - apply_policy
+    - compliance_record
+    - audit_log
+    alternatives:
+    - - apply_policy
+    failure_path:
+    - rollback
+    success_metrics:
+    - policy_enforced
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_security_compliance:
+    category: security_operations
+    inputs:
+    - policy_name
+    outputs:
+    - report
+    workflow:
+    - compliance_assessment
+    - generate_report
+    - audit_log
+    alternatives:
+    - - compliance_assessment
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - compliance_validated
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  escalate_security_incident:
+    category: security_operations
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - risk_assessment
+    - escalate_task
+    - notify_oncall
+    - audit_log
+    alternatives:
+    - - escalate_task
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - incident_escalated
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_threat_containment:
+    category: security_operations
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - validate_health
+    - generate_report
+    - audit_log
+    alternatives:
+    - - validate_health
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - containment_validated
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  archive_security_evidence:
+    category: security_operations
+    inputs:
+    - incident_id
+    outputs:
+    - artifact_id
+    workflow:
+    - collect_logs
+    - archive_data
+    - validate_integrity
+    - audit_log
+    alternatives:
+    - - archive_data
+    failure_path:
+    - create_ticket
+    success_metrics:
+    - evidence_archived
+    estimated_complexity: medium
+    execution_mode: asynchronous
+  create_incident:
+    category: monitoring_incident
+    inputs:
+    - alert_id
+    outputs:
+    - incident_id
+    workflow:
+    - create_ticket
+    - assign_task
+    - notify_oncall
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  acknowledge_incident:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - assign_task
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  close_incident:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - validate_health
+    - compliance_record
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  escalate_incident:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - escalate_task
+    - notify_oncall
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  analyze_alert:
+    category: monitoring_incident
+    inputs:
+    - alert_id
+    outputs:
+    - report
+    workflow:
+    - collect_metrics
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  correlate_alerts:
+    category: monitoring_incident
+    inputs:
+    - alert_group
+    outputs:
+    - report
+    workflow:
+    - aggregate_data
+    - anomaly_detection
+    - generate_report
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  suppress_alert:
+    category: monitoring_incident
+    inputs:
+    - alert_id
+    outputs:
+    - state
+    workflow:
+    - approval_gate
+    - execute_action
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  unsuppress_alert:
+    category: monitoring_incident
+    inputs:
+    - alert_id
+    outputs:
+    - state
+    workflow:
+    - execute_action
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restart_service:
+    category: monitoring_incident
+    inputs:
+    - service_name
+    outputs:
+    - state
+    workflow:
+    - health_check
+    - execute_action
+    - readiness_check
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  restart_host:
+    category: monitoring_incident
+    inputs:
+    - host_id
+    outputs:
+    - state
+    workflow:
+    - checkpoint
+    - execute_action
+    - readiness_check
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  clear_disk_space:
+    category: monitoring_incident
+    inputs:
+    - host_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - execute_action
+    - validate_health
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  increase_capacity:
+    category: monitoring_incident
+    inputs:
+    - resource_id
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - threshold_check
+    - execute_action
+    - validate_health
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  collect_diagnostics:
+    category: monitoring_incident
+    inputs:
+    - resource_id
+    outputs:
+    - artifact_id
+    workflow:
+    - collect_logs
+    - collect_metrics
+    - archive_data
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  execute_runbook:
+    category: monitoring_incident
+    inputs:
+    - runbook_id
+    outputs:
+    - state
+    workflow:
+    - validate_input
+    - execute_action
+    - monitor_execution
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_service_health:
+    category: monitoring_incident
+    inputs:
+    - service_name
+    outputs:
+    - state
+    workflow:
+    - collect_metrics
+    - health_check
+    - generate_report
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  notify_stakeholders:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - notify_team
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  generate_postmortem:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - report
+    workflow:
+    - collect_logs
+    - aggregate_data
+    - generate_report
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  detect_anomaly:
+    category: monitoring_incident
+    inputs:
+    - resource_id
+    outputs:
+    - report
+    workflow:
+    - collect_metrics
+    - anomaly_detection
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  validate_incident_resolution:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - state
+    workflow:
+    - validate_health
+    - compliance_record
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous
+  archive_incident:
+    category: monitoring_incident
+    inputs:
+    - incident_id
+    outputs:
+    - artifact_id
+    workflow:
+    - archive_data
+    - compliance_record
+    - audit_log
+    success_metrics: *id001
+    estimated_complexity: medium
+    execution_mode: synchronous

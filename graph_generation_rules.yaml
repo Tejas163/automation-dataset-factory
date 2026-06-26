@@ -1,0 +1,185 @@
+graph_rules:
+
+  sequential:
+
+    description: Linear workflow
+
+    pattern:
+      node_a -> node_b
+
+  conditional:
+
+    description: Decision branch
+
+    pattern:
+      decision_gate:
+        true: node_a
+        false: node_b
+
+  retry_loop:
+
+    description: Retry until threshold
+
+    pattern:
+      execute_action:
+        on_failure:
+          retry:
+            count: 3
+
+  rollback_pattern:
+
+    description: Safe rollback chain
+
+    pattern:
+      checkpoint:
+        execute_action:
+          failure:
+            restore_checkpoint
+
+  approval_pattern:
+
+    description: Human approval
+
+    pattern:
+      approval_gate:
+        approved: execute_action
+        rejected: reject_task
+
+  parallel_fanout:
+
+    description: Parallel execution
+
+    pattern:
+      fanout:
+        - task_a
+        - task_b
+        - task_c
+
+  parallel_join:
+
+    description: Synchronization point
+
+    pattern:
+      join:
+        requires:
+          - task_a
+          - task_b
+          - task_c
+
+  event_trigger:
+
+    description: Event driven start
+
+    pattern:
+      trigger:
+        invokes:
+          workflow
+
+  schedule_trigger:
+
+    description: Time driven start
+
+    pattern:
+      scheduler:
+        invokes:
+          workflow
+
+  escalation_chain:
+
+    description: Incident escalation
+
+    pattern:
+      notify_owner:
+        timeout:
+          escalate_task
+
+  remediation_pattern:
+
+    description: Detect and fix
+
+    pattern:
+      anomaly_detection:
+        execute_action:
+          validate_health
+
+  quarantine_pattern:
+
+    description: Security containment
+
+    pattern:
+      risk_assessment:
+        isolate_failure:
+          notify_security_approval
+
+  deployment_pattern:
+
+    description: Release promotion
+
+    pattern:
+      validate_artifact:
+        approval_gate:
+          execute_action:
+            health_check
+
+  canary_pattern:
+
+    description: Progressive deployment
+
+    pattern:
+      deploy_small_subset:
+        validate_health:
+          deploy_remaining
+
+  blue_green_pattern:
+
+    description: Environment switch
+
+    pattern:
+      deploy_green:
+        validate_health:
+          switch_traffic:
+            decommission_blue
+
+  approval_timeout:
+
+    description: Approval SLA
+
+    pattern:
+      approval_gate:
+        timeout:
+          escalate_task
+
+  compensation_pattern:
+
+    description: Saga compensation
+
+    pattern:
+      step_a:
+        step_b:
+          failure:
+            compensate_a
+
+  circuit_breaker:
+
+    description: Prevent repeated failures
+
+    pattern:
+      execute_action:
+        threshold_exceeded:
+          stop_execution
+
+  bulk_operation:
+
+    description: Iterate over resources
+
+    pattern:
+      foreach_resource:
+        execute_action
+
+  workflow_end:
+
+    description: Terminal node
+
+    pattern:
+      success:
+        end

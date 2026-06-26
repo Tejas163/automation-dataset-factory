@@ -1,0 +1,367 @@
+parameter_types:
+
+  core:
+
+    resource_id:
+      type: string
+      examples:
+        - vm-prod-01
+        - app-server-22
+        - db-cluster-01
+
+    resource_name:
+      type: string
+
+    environment:
+      type: enum
+      values:
+        - dev
+        - qa
+        - uat
+        - staging
+        - production
+
+    region:
+      type: string
+      examples:
+        - us-east-1
+        - eu-west-1
+        - ap-south-1
+
+    availability_zone:
+      type: string
+
+    owner:
+      type: string
+
+    team:
+      type: string
+
+    business_unit:
+      type: string
+
+    tags:
+      type: list[string]
+
+  compute:
+
+    instance_id:
+      type: string
+
+    instance_type:
+      type: string
+      examples:
+        - t3.medium
+        - m5.large
+        - c5.xlarge
+
+    cpu_count:
+      type: integer
+      min: 1
+      max: 256
+
+    memory_gb:
+      type: integer
+      min: 1
+      max: 2048
+
+    disk_size_gb:
+      type: integer
+      min: 1
+
+    image_id:
+      type: string
+
+  networking:
+
+    ip_address:
+      type: string
+
+    cidr_block:
+      type: string
+
+    subnet_id:
+      type: string
+
+    vpc_id:
+      type: string
+
+    route_table_id:
+      type: string
+
+    security_group_id:
+      type: string
+
+    port:
+      type: integer
+      min: 1
+      max: 65535
+
+    protocol:
+      type: enum
+      values:
+        - tcp
+        - udp
+        - icmp
+        - all
+
+    dns_record:
+      type: string
+
+  storage:
+
+    bucket_name:
+      type: string
+
+    volume_id:
+      type: string
+
+    object_key:
+      type: string
+
+    snapshot_id:
+      type: string
+
+    storage_class:
+      type: enum
+      values:
+        - standard
+        - infrequent_access
+        - archive
+
+    retention_days:
+      type: integer
+
+  serverless:
+
+    function_name:
+      type: string
+
+    memory_mb:
+      type: integer
+      min: 128
+      max: 10240
+
+    timeout_seconds:
+      type: integer
+      min: 1
+      max: 900
+
+    runtime:
+      type: string
+
+    trigger_name:
+      type: string
+
+  containers:
+
+    container_id:
+      type: string
+
+    container_name:
+      type: string
+
+    image_name:
+      type: string
+
+    image_tag:
+      type: string
+
+    cluster_name:
+      type: string
+
+    namespace:
+      type: string
+
+    replica_count:
+      type: integer
+      min: 1
+
+  git:
+
+    repository:
+      type: string
+
+    branch:
+      type: string
+
+    source_branch:
+      type: string
+
+    target_branch:
+      type: string
+
+    commit_hash:
+      type: string
+
+    tag_name:
+      type: string
+
+    pull_request_id:
+      type: string
+
+  pipeline:
+
+    pipeline_id:
+      type: string
+
+    build_id:
+      type: string
+
+    deployment_id:
+      type: string
+
+    release_id:
+      type: string
+
+    artifact_version:
+      type: string
+
+  artifacts:
+
+    artifact_id:
+      type: string
+
+    repository_name:
+      type: string
+
+    package_name:
+      type: string
+
+    package_version:
+      type: string
+
+    checksum:
+      type: string
+
+  security:
+
+    username:
+      type: string
+
+    user_id:
+      type: string
+
+    role_name:
+      type: string
+
+    secret_name:
+      type: string
+
+    key_name:
+      type: string
+
+    certificate_name:
+      type: string
+
+    certificate_id:
+      type: string
+
+    token_id:
+      type: string
+
+    policy_name:
+      type: string
+
+  monitoring:
+
+    alert_id:
+      type: string
+
+    incident_id:
+      type: string
+
+    ticket_id:
+      type: string
+
+    severity:
+      type: enum
+      values:
+        - low
+        - medium
+        - high
+        - critical
+
+    metric_name:
+      type: string
+
+    threshold:
+      type: number
+
+    event_id:
+      type: string
+
+  scheduling:
+
+    cron_expression:
+      type: string
+
+    schedule_time:
+      type: datetime
+
+    timeout:
+      type: integer
+
+    retry_count:
+      type: integer
+
+    retry_interval_seconds:
+      type: integer
+
+  notifications:
+
+    email_address:
+      type: string
+
+    phone_number:
+      type: string
+
+    webhook_url:
+      type: string
+
+    channel_name:
+      type: string
+
+  workflow:
+
+    workflow_id:
+      type: string
+
+    workflow_name:
+      type: string
+
+    execution_id:
+      type: string
+
+    parent_workflow_id:
+      type: string
+
+    correlation_id:
+      type: string
+
+    state:
+      type: enum
+      values:
+        - pending
+        - running
+        - completed
+        - failed
+        - cancelled
+
+  ai:
+
+    prompt:
+      type: string
+
+    model_name:
+      type: string
+
+    confidence_score:
+      type: float
+
+    classification:
+      type: string
+
+    extracted_entity:
+      type: string
+

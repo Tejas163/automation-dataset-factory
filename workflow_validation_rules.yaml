@@ -1,0 +1,62 @@
+
+validation_rules:
+
+  required_action_fields:
+    - category
+    - inputs
+    - outputs
+    - workflow
+    - success_metrics
+    - estimated_complexity
+    - execution_mode
+
+  workflow_rules:
+
+    rollback_requires_checkpoint:
+      if_contains:
+        - rollback
+      must_contain:
+        - checkpoint
+
+    restore_checkpoint_requires_checkpoint:
+      if_contains:
+        - restore_checkpoint
+      must_contain:
+        - checkpoint
+
+    approval_gate_not_terminal:
+      node: approval_gate
+      cannot_be_last: true
+
+    execute_action_required:
+      categories:
+        - cloud_compute
+        - cloud_networking
+        - cloud_storage
+        - cloud_serverless
+        - devops_pipeline
+        - devops_docker
+      must_contain:
+        - execute_action
+
+  failure_path_rules:
+
+    create_ticket_recommended: true
+    notify_oncall_for_critical: true
+
+  graph_rules:
+
+    allow_cycles: false
+    require_terminal_node: true
+    require_reachable_nodes: true
+    require_connected_graph: true
+
+  complexity_values:
+    - low
+    - medium
+    - high
+
+  execution_modes:
+    - synchronous
+    - asynchronous
+    - human_in_loop
