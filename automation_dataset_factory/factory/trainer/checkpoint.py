@@ -65,8 +65,8 @@ class TrainingCheckpoint:
     def state_path(self) -> str:
         return os.path.join(self.base_dir, "state.json")
 
-    def save_state(self):
-        with self._lock:
+    def save_state(self, _locked: bool = False):
+        if _locked:
             self._state.timestamp = datetime.utcnow().isoformat()
             tmp = self.state_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
@@ -75,6 +75,12 @@ class TrainingCheckpoint:
                 os.replace(tmp, self.state_path)
             else:
                 os.rename(tmp, self.state_path)
+        else:
+            with self._lock:
+                self.save_state(_locked=True)
+
+    def _save_state_locked(self):
+        self.save_state(_locked=True)
 
     def load_state(self) -> Optional[CheckpointState]:
         if not os.path.exists(self.state_path):
@@ -140,7 +146,7 @@ class TrainingCheckpoint:
                 self._state.checkpoint_paths["best"] = ckpt_dir
             if metric is not None and metric > self._state.best_metric:
                 self._state.best_metric = metric
-            self.save_state()
+            self.save_state(_locked=True)
 
         return info
 
@@ -148,12 +154,12 @@ class TrainingCheckpoint:
         with self._lock:
             if stage not in self._state.completed_stages:
                 self._state.completed_stages.append(stage)
-            self.save_state()
+            self.save_state(_locked=True)
 
     def set_current_stage_records(self, count: int):
         with self._lock:
             self._state.current_stage_records_processed = count
-            self.save_state()
+            self.save_state(_locked=True)
 
     def get_best_checkpoint(self) -> Optional[str]:
         return self._state.checkpoint_paths.get("best")
@@ -167,7 +173,7 @@ class TrainingCheckpoint:
     def set_stage_checkpoint(self, stage: str, path: str):
         with self._lock:
             self._state.checkpoint_paths[f"stage_{stage}"] = path
-            self.save_state()
+            self.save_state(_locked=True)
 
     def get_state(self) -> CheckpointState:
         return self._state

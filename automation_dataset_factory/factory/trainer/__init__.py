@@ -4,7 +4,7 @@ from .curriculum_runner import CurriculumRunner, CurriculumRunnerConfig, StageRe
 from .evaluation import Evaluator, EvaluationConfig, EvaluationResult, MetricResult
 from .benchmark import BenchmarkSuite, BenchmarkConfig, BenchmarkResult, TaskBenchmark
 from .inference import InferenceEngine, InferenceConfig, GenerationResult
-from .checkpoint import TrainingCheckpoint, CheckpointInfo, CheckpointManager
+from .checkpoint import TrainingCheckpoint, CheckpointInfo, CheckpointState
 from .merger import LoRAMerger, MergerConfig, MergeResult
 from .quantization import Quantizer, QuantizationConfig, QuantizationResult
 from .gguf import GGUFFactory, GGUFConfig, GGUFResult
