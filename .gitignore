@@ -70,3 +70,5 @@ logs/
 .DS_Store
 Thumbs.db
 
+# documentation build output
+site/

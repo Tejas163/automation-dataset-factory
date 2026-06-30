@@ -49,12 +49,15 @@ nav:
       - Dataset Lifecycle: diagrams/dataset_lifecycle.md
   - Plugin Guide: PLUGIN_GUIDE.md
   - IR Specification: IR_SPECIFICATION.md
+  - Roadmap: ROADMAP.md
   - Changelog: CHANGELOG.md
   - Release Notes: RELEASE_NOTES_v1.0.md
   - Migration Guide: MIGRATION_GUIDE.md
   - Model Card: MODEL_CARD.md
   - Contributing: CONTRIBUTING.md
   - Version History: VersionHistory.md
+  - Presentation: presentation.html
+  - Demo Script: demo_script.md
 
 plugins:
   - search

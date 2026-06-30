@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automation Dataset Factory — v1.0.0</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.5/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.0.5/dist/theme/dracula.css">
+<style>
+  .reveal { font-family: 'Inter', 'Segoe UI', sans-serif; }
+  .reveal h1 { font-size: 2.8em; text-transform: none; }
+  .reveal h2 { font-size: 1.8em; text-transform: none; color: #8be9fd; }
+  .reveal h3 { text-transform: none; color: #50fa7b; }
+  .reveal li { font-size: 0.7em; line-height: 1.6; }
+  .reveal p { font-size: 0.65em; }
+  .reveal code { font-size: 0.6em; background: #282a36; padding: 0.1em 0.3em; border-radius: 4px; }
+  .reveal pre code { max-height: 400px; font-size: 0.5em; line-height: 1.3; }
+  .reveal table { font-size: 0.5em; }
+  .reveal .badge { display: inline-block; padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.4em; margin: 0.2em; }
+  .badge-blue { background: #6272a4; color: #fff; }
+  .badge-green { background: #50fa7b; color: #282a36; }
+  .badge-purple { background: #bd93f9; color: #fff; }
+  .badge-orange { background: #ffb86c; color: #282a36; }
+  .badge-red { background: #ff5555; color: #fff; }
+  .slide-footer { position: absolute; bottom: 12px; left: 12px; font-size: 0.3em; color: #6272a4; }
+  .two-col { display: flex; gap: 1em; align-items: flex-start; }
+  .two-col > div { flex: 1; }
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; text-align: left; }
+  .feature-grid span { background: #44475a; padding: 0.3em 0.6em; border-radius: 4px; font-size: 0.5em; }
+  .logo-text { font-size: 1.2em; font-weight: 700; color: #50fa7b; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- Slide 1: Title -->
+<section>
+  <h1>Automation Dataset Factory</h1>
+  <p style="font-size:0.8em; color:#bd93f9;">Enterprise-Grade Synthetic Dataset Generation<br>for Small Language Models</p>
+  <p style="margin-top:1em;">
+    <span class="badge badge-blue">v1.0.0</span>
+    <span class="badge badge-green">Python 3.11+</span>
+    <span class="badge badge-purple">MIT License</span>
+  </p>
+  <p style="font-size:0.4em; margin-top:0.5em; color:#6272a4;">github.com/Tejas163/automation-dataset-factory</p>
+</section>
+
+<!-- Slide 2: Problem -->
+<section>
+  <h2>The Problem</h2>
+  <div class="two-col">
+    <div>
+      <h3>Enterprise automation is underserved</h3>
+      <ul>
+        <li>SLMs need <strong>domain-specific</strong> training data</li>
+        <li>Manual data collection is <strong>prohibitively expensive</strong></li>
+        <li>Public datasets cover <strong>generic code</strong>, not automation workflows</li>
+        <li>No existing framework generates <strong>multi-platform</strong> automation datasets</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Key pain points</h3>
+      <ul>
+        <li>17+ automation platforms with <strong>incompatible</strong> DSLs</li>
+        <li>Need for <strong>diverse</strong> dataset types: planning, execution, repair, debugging</li>
+        <li>Training pipelines require <strong>SFT, DPO, ORPO, KTO, GRPO, RLVR</strong> formats</li>
+        <li>No unified <strong>Intermediate Representation</strong> across platforms</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Slide 3: Solution Overview -->
+<section>
+  <h2>Solution: Compiler-Pipeline Architecture</h2>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li><strong>Intermediate Representation (IR)</strong> — canonical AST shared across all platforms</li>
+        <li>Planner → Mutator → Synthesizer → Validator pipeline</li>
+        <li>Streaming generation: constant memory, infinite scale</li>
+        <li>Plugin architecture for backends and parsers</li>
+        <li>Checkpoint/resume for all long-running operations</li>
+      </ul>
+    </div>
+    <div>
+      <pre style="font-size:0.4em;"><code>Workflow IR
+  ├── Nodes (34 types)
+  │   ├── Task, Decision, Loop
+  │   ├── Parallel, Subworkflow
+  │   ├── ErrorHandler, Repair
+  │   └── ...
+  ├── Edges (14 types)
+  │   ├── Sequential, Parallel
+  │   ├── Conditional, Error
+  │   └── ...
+  └── Metadata
+      ├── Domain, Difficulty
+      ├── Platform, Backend
+      └── ...</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Slide 4: Architecture Diagram -->
+<section>
+  <h2>Architecture</h2>
+  <pre style="font-size:0.35em;"><code>┌─────────────────────────────────────────────────────┐
+│                  Automation Dataset Factory           │
+│  ┌─────────┐  ┌──────────┐  ┌────────┐  ┌────────┐  │
+│  │Ontology │→│ Planning │→│Mutation│→│Synthesis│  │
+│  │ Loader  │  │ Engine   │  │Engine  │  │Engine   │  │
+│  └─────────┘  └──────────┘  └────────┘  └────────┘  │
+│                    ↓                                  │
+│  ┌────────────────────────────────────────────────┐  │
+│  │         Intermediate Representation (IR)        │  │
+│  │   Workflow · Node · Edge · Metadata · Schema    │  │
+│  └────────────────────────────────────────────────┘  │
+│  ↓        ↓        ↓        ↓        ↓        ↓     │
+│ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌────┐│
+│ │Airflow││Ansible││CrewAI││Docker││GitHub││K8s │...│
+│ │Parser ││Parser ││Parser││Parser││Actions││Parser│  │
+│ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘ └────┘│
+└─────────────────────────────────────────────────────┘</code></pre>
+  <p style="font-size:0.4em; color:#6272a4;">17 enterprise automation platforms → 1 canonical IR → 7 dataset types → 7 training methods</p>
+</section>
+
+<!-- Slide 5: Supported Technologies -->
+<section>
+  <h2>Supported Technologies</h2>
+  <div class="feature-grid">
+    <span>Apache Airflow</span>
+    <span>Ansible</span>
+    <span>Azure DevOps</span>
+    <span>Camunda BPMN</span>
+    <span>CloudSlang</span>
+    <span>CrewAI</span>
+    <span>Dagster</span>
+    <span>Docker Compose</span>
+    <span>Dockerfile</span>
+    <span>GitHub Actions</span>
+    <span>GitLab CI</span>
+    <span>Jenkins</span>
+    <span>Kubernetes</span>
+    <span>LangGraph</span>
+    <span>OpenAI Agents</span>
+    <span>Prefect</span>
+    <span>Robocorp</span>
+    <span>StackStorm</span>
+    <span>Temporal</span>
+    <span>Terraform</span>
+    <span>UiPath</span>
+  </div>
+  <p style="font-size:0.45em; margin-top:0.3em;">21 parsers · 7 backend code generators · 32 domains</p>
+</section>
+
+<!-- Slide 6: Dataset Types -->
+<section>
+  <h2>Dataset Types</h2>
+  <div class="two-col">
+    <div>
+      <h3>Core Datasets</h3>
+      <ul>
+        <li>Workflow Planning — decompose goals into DAGs</li>
+        <li>Workflow Execution — step-by-step execution traces</li>
+        <li>Workflow Repair — fix broken workflows</li>
+        <li>Workflow Translation — cross-platform migration</li>
+        <li>Workflow Debugging — root cause analysis</li>
+        <li>Workflow Optimization — performance tuning</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Training Formats</h3>
+      <ul>
+        <li>SFT — supervised fine-tuning</li>
+        <li>DPO — direct preference optimization</li>
+        <li>ORPO — odds ratio preference optimization</li>
+        <li>KTO — Kahneman-Tversky optimization</li>
+        <li>GRPO — group relative policy optimization</li>
+        <li>RLVR — reinforcement learning with verifiable rewards</li>
+        <li>Evaluation — held-out benchmarks</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Slide 7: Performance -->
+<section>
+  <h2>Performance</h2>
+  <table>
+    <thead>
+      <tr><th>Configuration</th><th>Workflows/s</th><th>Memory</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Template only</td><td>15,000+</td><td>~50 MB</td></tr>
+      <tr><td>Balanced</td><td>5,000–8,000</td><td>~100 MB</td></tr>
+      <tr><td>Full pipeline</td><td>2,000–4,000</td><td>~150 MB</td></tr>
+      <tr><td>Streaming (infinite)</td><td>3,000–5,000</td><td>~80 MB constant</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.5em; margin-top:1em;">Training throughput varies by hardware profile:</p>
+  <table>
+    <thead>
+      <tr><th>Profile</th><th>GPU</th><th>Steps/s</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>low</td><td>4 GB</td><td>0.5–1</td></tr>
+      <tr><td>medium</td><td>8 GB</td><td>2–3</td></tr>
+      <tr><td>high</td><td>24 GB</td><td>5–8</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Slide 8: Key Features -->
+<section>
+  <h2>Key Features</h2>
+  <div class="feature-grid">
+    <span>17 automation platforms</span>
+    <span>21+ dataset types</span>
+    <span>7 training pipelines</span>
+    <span>32 domains</span>
+    <span>Streaming generation</span>
+    <span>Checkpoint/resume</span>
+    <span>Corpus ingestion</span>
+    <span>Knowledge extraction</span>
+    <span>Data flywheel</span>
+    <span>Experiment tracking</span>
+    <span>Model zoo</span>
+    <span>Leaderboard</span>
+    <span>Plugin architecture</span>
+    <span>GGUF export</span>
+    <span>Curriculum learning</span>
+    <span>Quality scoring</span>
+  </div>
+</section>
+
+<!-- Slide 9: Demo / Quick Start -->
+<section>
+  <h2>Quick Start</h2>
+  <pre style="font-size:0.45em;"><code># Install
+pip install automation-dataset-factory
+
+# Generate 1000 workflow records
+adf generate -n 1000 -o data.jsonl
+
+# Build SFT dataset
+adf build-sft -i data.jsonl -o sft/ \
+  --instruction-field nl_instruction
+
+# Train a model
+adf train -i sft/ -o output/ \
+  --base-model Qwen/Qwen2.5-Coder-1.5B \
+  --hardware medium
+
+# Extract knowledge from a repo
+adf extract-knowledge /path/to/repo -o knowledge/
+
+# Evaluate
+adf evaluate -m output/ -o eval/</code></pre>
+  <p style="font-size:0.45em;">Full demo: <code>docs/demo_script.md</code></p>
+</section>
+
+<!-- Slide 10: Call to Action / Roadmap -->
+<section>
+  <h2>Get Involved</h2>
+  <p style="font-size:0.7em;"><strong>Automation Dataset Factory</strong> — v1.0.0</p>
+  <p style="font-size:0.5em;">MIT License · Python 3.11+</p>
+  <br>
+  <p><span class="badge badge-purple">GitHub</span> github.com/Tejas163/automation-dataset-factory</p>
+  <p><span class="badge badge-blue">Docs</span> automation-dataset-factory.readthedocs.io</p>
+  <p><span class="badge badge-green">PyPI</span> pip install automation-dataset-factory</p>
+  <br>
+  <h3>Roadmap</h3>
+  <table>
+    <thead>
+      <tr><th>Version</th><th>Feature</th><th>Target</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1.2.0</td><td>Multi-agent workflows</td><td>Q3 2026</td></tr>
+      <tr><td>1.3.0</td><td>Execution-feedback RL</td><td>Q4 2026</td></tr>
+      <tr><td>2.0.0</td><td>Active learning</td><td>Q1 2027</td></tr>
+      <tr><td>2.1.0</td><td>Federated generation</td><td>Q2 2027</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.4em; margin-top:0.5em; color:#6272a4;">Contributions welcome — see CONTRIBUTING.md</p>
+</section>
+
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.5/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.0.5/plugin/highlight/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    controls: true,
+    progress: true,
+    center: true,
+    hash: true,
+    plugins: [ RevealHighlight ]
+  });
+</script>
+</body>
+</html>
