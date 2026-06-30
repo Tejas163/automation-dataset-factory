@@ -83,7 +83,7 @@ class QualityScorer:
         return 0.5
 
     def _signature(self, record: SFTRecord) -> str:
-        raw = f"{record.instruction[:100]}|{record.output[:100]}|{record.task}"
+        raw = f"{record.instruction}|{record.input}|{record.output}|{record.task}|{record.metadata.workflow_id}"
         return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
     def is_acceptable(self, score: QualityScore, threshold: float = 0.3) -> bool:

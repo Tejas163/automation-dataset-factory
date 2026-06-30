@@ -7,11 +7,15 @@ from .validator import TemporalValidator
 
 
 class TemporalBackend(BackendPlugin):
+    """Backend plugin for generating Temporal.io workflow code in Python."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'temporal'."""
         return "temporal"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates Temporal Python workflow code from the given workflow model."""
         name = workflow.metadata.name.replace(" ", "_") or "Workflow"
         lines = [
             "from temporalio import workflow",
@@ -75,7 +79,9 @@ class TemporalBackend(BackendPlugin):
         return "\n".join(lines)
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against Temporal-specific rules and constraints."""
         return TemporalValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the Temporal templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

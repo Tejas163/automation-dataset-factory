@@ -1,0 +1,198 @@
+<!--
+Mermaid Source (knowledge_extraction.md):
+==========================================
+flowchart TD
+    subgraph Input["Repository Input"]
+        Repo[Repository\nfiles + workflows]
+        AllFiles[scan_result.all_files]
+        Techs[Technologies dict]
+        WfList[Parsed Workflows]
+    end
+
+    subgraph Extractors["Extraction Paths (parallel)"]
+        direction TB
+        API[APIExtractor\nHTTP APIs, SDK calls,\ncloud service calls]
+        Pattern[PatternExtractor\ncode patterns, idioms,\nstructure templates]
+        Error[ErrorExtractor\nerror handling,\nexception patterns]
+        Config[ConfigExtractor\nconfig files, env vars,\nparameter schemas]
+        Doc[KnowledgeDocExtractor\ndocumentation pairs,\ncode comments]
+        Exmp[ExamplesExtractor\nusage examples,\nsample code]
+    end
+
+    subgraph Support["Supporting Modules"]
+        OB[OntologyBuilder\ndomain concept extraction]
+        EL[EntityLinker\ncross-reference linking]
+        RE[ReasoningEngine\nmulti-step reasoning]
+    end
+
+    subgraph Processing["SFT Record Generation"]
+        direction TB
+        Gen["SFT record generation\n(instruction + output pairs)"]
+        Stream["Streaming output\nKnowledgeExtractionResult"]
+    end
+
+    subgraph Output["Output"]
+        KJsonl["knowledge_sft.jsonl"]
+    end
+
+    Input --> API
+    Input --> Pattern
+    Input --> Error
+    Input --> Config
+    Input --> Doc
+    Input --> Exmp
+
+    Support -.-> API
+    Support -.-> Pattern
+    Support -.-> Error
+    Support -.-> Config
+
+    API --> Gen
+    Pattern --> Gen
+    Error --> Gen
+    Config --> Gen
+    Doc --> Gen
+    Exmp --> Gen
+
+    Gen --> Stream
+    Stream --> KJsonl
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#888"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="750" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">V15 Knowledge Extraction Pipeline</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">Six parallel extraction paths process repository content into structured SFT records</text>
+
+  <!-- ============================================ -->
+  <!-- REPOSITORY INPUT -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="940" height="100" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="500" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565C0">Repository Input</text>
+
+  <rect x="45" y="95" width="200" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="145" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Repository</text>
+  <text x="145" y="131" text-anchor="middle" font-size="10" fill="#555">files + workflows</text>
+
+  <rect x="260" y="95" width="200" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="360" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">scan_result.all_files</text>
+  <text x="360" y="131" text-anchor="middle" font-size="10" fill="#555">file listing</text>
+
+  <rect x="475" y="95" width="200" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="575" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Technologies dict</text>
+  <text x="575" y="131" text-anchor="middle" font-size="10" fill="#555">detected tech stack</text>
+
+  <rect x="690" y="95" width="250" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="815" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Parsed Workflows</text>
+  <text x="815" y="131" text-anchor="middle" font-size="10" fill="#555">extracted workflow definitions</text>
+
+  <!-- Arrows from Input to Extractors -->
+  <line x1="145" y1="160" x2="145" y2="185" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="360" y1="160" x2="360" y2="185" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="575" y1="160" x2="575" y2="185" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="815" y1="160" x2="815" y2="185" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- EXTRACTION PATHS -->
+  <!-- ============================================ -->
+  <rect x="30" y="190" width="940" height="240" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="500" y="212" text-anchor="middle" font-size="13" font-weight="bold" fill="#00838F">Extraction Paths (parallel)</text>
+
+  <rect x="45" y="225" width="285" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="187" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">APIExtractor</text>
+  <text x="187" y="260" text-anchor="middle" font-size="9" fill="#555">HTTP APIs, SDK calls</text>
+  <text x="187" y="275" text-anchor="middle" font-size="9" fill="#555">cloud service calls</text>
+
+  <rect x="345" y="225" width="285" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="487" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">PatternExtractor</text>
+  <text x="487" y="260" text-anchor="middle" font-size="9" fill="#555">code patterns, idioms</text>
+  <text x="487" y="275" text-anchor="middle" font-size="9" fill="#555">structure templates</text>
+
+  <rect x="645" y="225" width="310" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="800" y="245" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">ErrorExtractor</text>
+  <text x="800" y="260" text-anchor="middle" font-size="9" fill="#555">error handling</text>
+  <text x="800" y="275" text-anchor="middle" font-size="9" fill="#555">exception patterns</text>
+
+  <rect x="45" y="315" width="285" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="187" y="335" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">ConfigExtractor</text>
+  <text x="187" y="350" text-anchor="middle" font-size="9" fill="#555">config files, env vars</text>
+  <text x="187" y="365" text-anchor="middle" font-size="9" fill="#555">parameter schemas</text>
+
+  <rect x="345" y="315" width="285" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="487" y="335" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">KnowledgeDocExtractor</text>
+  <text x="487" y="350" text-anchor="middle" font-size="9" fill="#555">documentation pairs</text>
+  <text x="487" y="365" text-anchor="middle" font-size="9" fill="#555">code comments</text>
+
+  <rect x="645" y="315" width="310" height="80" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="800" y="335" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">ExamplesExtractor</text>
+  <text x="800" y="350" text-anchor="middle" font-size="9" fill="#555">usage examples</text>
+  <text x="800" y="365" text-anchor="middle" font-size="9" fill="#555">sample code</text>
+
+  <!-- ============================================ -->
+  <!-- SUPPORTING MODULES -->
+  <!-- ============================================ -->
+  <rect x="30" y="445" width="300" height="140" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="180" y="467" text-anchor="middle" font-size="13" font-weight="bold" fill="#6A1B9A">Supporting Modules</text>
+
+  <rect x="45" y="482" width="270" height="35" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="504" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">OntologyBuilder</text>
+
+  <rect x="45" y="522" width="270" height="35" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="544" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">EntityLinker</text>
+
+  <rect x="45" y="562" width="270" height="35" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="584" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">ReasoningEngine</text>
+
+  <!-- Dashed arrows from Supporting to Extractors -->
+  <path d="M 300 510 L 325 510 L 325 265 L 340 265" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <path d="M 300 540 L 330 540 L 330 350 L 340 350" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ============================================ -->
+  <!-- SFT RECORD GENERATION -->
+  <!-- ============================================ -->
+  <rect x="355" y="445" width="300" height="140" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="505" y="467" text-anchor="middle" font-size="13" font-weight="bold" fill="#2E7D32">SFT Record Generation</text>
+
+  <rect x="370" y="482" width="270" height="45" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="502" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">SFT record generation</text>
+  <text x="505" y="518" text-anchor="middle" font-size="10" fill="#555">(instruction + output pairs)</text>
+
+  <line x1="505" y1="527" x2="505" y2="538" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="542" width="270" height="35" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="564" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Streaming output</text>
+
+  <!-- Arrows from Extractors to SFT Generation -->
+  <line x1="187" y1="395" x2="187" y2="420" stroke="#555" stroke-width="1.5"/>
+  <line x1="187" y1="420" x2="430" y2="445" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="487" y1="395" x2="487" y2="420" stroke="#555" stroke-width="1.5"/>
+  <line x1="487" y1="420" x2="505" y2="445" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="800" y1="395" x2="800" y2="420" stroke="#555" stroke-width="1.5"/>
+  <line x1="800" y1="420" x2="580" y2="445" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- OUTPUT -->
+  <!-- ============================================ -->
+  <rect x="680" y="445" width="290" height="140" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="825" y="467" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">Output</text>
+
+  <rect x="745" y="500" width="170" height="55" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="830" y="522" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">knowledge_sft.jsonl</text>
+  <text x="830" y="540" text-anchor="middle" font-size="9" fill="#555">structured SFT records</text>
+
+  <!-- Arrow from SFT Generation to Output -->
+  <line x1="640" y1="560" x2="738" y2="530" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>

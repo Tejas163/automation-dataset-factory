@@ -7,11 +7,15 @@ from .validator import CrewAIValidator
 
 
 class CrewAIBackend(BackendPlugin):
+    """Backend plugin for generating CrewAI multi-agent orchestration code."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'crewai'."""
         return "crewai"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates CrewAI Python code from the given workflow model."""
         name = workflow.metadata.name.replace(" ", "_") or "AutomationCrew"
         lines = [
             "from crewai import Agent, Task, Crew, Process",
@@ -78,7 +82,9 @@ class CrewAIBackend(BackendPlugin):
         return "\n".join(lines)
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against CrewAI-specific rules and constraints."""
         return CrewAIValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the CrewAI templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

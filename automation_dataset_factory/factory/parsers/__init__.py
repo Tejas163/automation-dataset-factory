@@ -1,3 +1,10 @@
+"""Parser registry and technology-specific parsers for automation workflows.
+
+Provides a centralized registry of parsers for various automation technologies
+(CI/CD, workflow orchestration, RPA, infrastructure, etc.) and the base
+parser class from which all technology parsers derive.
+"""
+
 from .base import BaseParser, ParseResult
 from .cloudslang import CloudSlangParser
 from .github_actions import GitHubActionsParser
@@ -23,21 +30,26 @@ from .stackstorm import StackStormParser
 
 
 class ParserRegistry:
+    """Registry for managing and querying available workflow parsers."""
+
     _parsers: dict = {}
     _initialized: bool = False
 
     @classmethod
     def get_all(cls) -> dict:
+        """Returns a dictionary of all registered parsers keyed by technology name."""
         cls._ensure_initialized()
         return dict(cls._parsers)
 
     @classmethod
     def get(cls, technology: str) -> BaseParser:
+        """Retrieves a parser for the given technology name."""
         cls._ensure_initialized()
         return cls._parsers.get(technology)
 
     @classmethod
     def get_parsers_for_file(cls, file_path: str) -> list:
+        """Returns a list of parsers that can detect the given file path."""
         cls._ensure_initialized()
         matching = []
         for parser in cls._parsers.values():
@@ -47,6 +59,7 @@ class ParserRegistry:
 
     @classmethod
     def detect_technologies(cls, files: list) -> dict:
+        """Detects technologies present in the given list of file paths and returns confidence scores."""
         cls._ensure_initialized()
         if not files:
             return {}

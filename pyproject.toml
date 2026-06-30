@@ -1,7 +1,7 @@
 [project]
 name = "automation-dataset-factory"
-version = "13.0.0"
-description = "Production-grade SFT dataset pipeline for training Small Language Models on enterprise automation"
+version = "21.0.0"
+description = "Enterprise LLM Dataset Factory - produces datasets for SFT, DPO, ORPO, KTO, GRPO, RLVR, and evaluation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -13,7 +13,6 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.11",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
@@ -29,6 +28,13 @@ test = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
 ]
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.25.0",
+    "mkdocs-git-revision-date-localized-plugin>=1.2.0",
+    "mkdocs-minify-plugin>=0.7.0",
+]
 all = [
     "jsonschema>=4.0",
     "duckdb>=0.8.0",
@@ -40,7 +46,7 @@ adf = "automation_dataset_factory.factory.cli.main:main"
 automation-dataset-factory = "automation_dataset_factory.factory.cli.main:main"
 
 [project.urls]
-Repository = "https://github.com/anomalyco/automation-dataset-factory"
+Repository = "https://github.com/Tejas163/automation-dataset-factory"
 Documentation = "https://automation-dataset-factory.readthedocs.io"
 
 [tool.pytest.ini_options]
@@ -50,6 +56,9 @@ addopts = "-v"
 
 [tool.coverage.run]
 source = ["automation_dataset_factory"]
+
+[tool.setuptools.packages.find]
+include = ["automation_dataset_factory*"]
 
 [build-system]
 requires = ["setuptools>=68.0"]

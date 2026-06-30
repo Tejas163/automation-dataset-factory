@@ -7,11 +7,15 @@ from .validator import CloudSlangValidator
 
 
 class CloudSlangBackend(BackendPlugin):
+    """Backend plugin for generating CloudSlang workflow YAML code."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'cloudslang'."""
         return "cloudslang"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates CloudSlang YAML workflow code from the given workflow model."""
         lines = []
         name = workflow.metadata.name.replace(" ", "_") or "generated_flow"
         lines.append(f"namespace: cloudslang.flows.{name}")
@@ -93,11 +97,14 @@ class CloudSlangBackend(BackendPlugin):
         return "failure_handler"
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against CloudSlang-specific rules and constraints."""
         return CloudSlangValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the CloudSlang templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")
 
     def ontology_path(self) -> Optional[str]:
+        """Returns the path to the CloudSlang ontology file if it exists."""
         p = os.path.join(os.path.dirname(__file__), "ontology.yaml")
         return p if os.path.exists(p) else None

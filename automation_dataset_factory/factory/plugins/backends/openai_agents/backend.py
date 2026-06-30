@@ -7,11 +7,15 @@ from .validator import OpenAIAgentsValidator
 
 
 class OpenAIAgentsBackend(BackendPlugin):
+    """Backend plugin for generating OpenAI Agents SDK agent code."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'openai_agents'."""
         return "openai_agents"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates OpenAI Agents SDK Python code from the given workflow model."""
         name = workflow.metadata.name.replace(" ", "_") or "automation_agent"
         lines = [
             "from agents import Agent, Runner, function_tool, guardrail",
@@ -63,7 +67,9 @@ class OpenAIAgentsBackend(BackendPlugin):
         return "\n".join(lines)
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against OpenAI Agents-specific rules."""
         return OpenAIAgentsValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the OpenAI Agents templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

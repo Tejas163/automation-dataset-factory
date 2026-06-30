@@ -13,6 +13,11 @@ from ..ontology.loader import OntologyLoader, OntologyEntry
 
 
 class PlanStrategy(Enum):
+    """Enumeration of workflow planning strategies.
+
+    Defines the high-level structure of a generated plan: sequential,
+    parallel, conditional, loop-based, or complex (mixed).
+    """
     SEQUENTIAL = auto()
     PARALLEL = auto()
     CONDITIONAL = auto()
@@ -22,6 +27,12 @@ class PlanStrategy(Enum):
 
 @dataclass
 class PlanStep:
+    """A single step in a workflow plan before conversion to IR.
+
+    Contains the action, description, node type, and flags for
+    error handling, retry, timeout, parallel fan-out, approval,
+    compensation, conditions, and looping.
+    """
     action: str
     description: str
     node_type: NodeType = NodeType.TASK
@@ -37,7 +48,14 @@ class PlanStep:
 
 
 class WorkflowPlanner:
+    """Generates workflow plans from domain ontology actions.
+
+    Supports multiple planning strategies including sequential,
+    parallel, conditional, loop, and complex plans. Plans are
+    convertible to the IR workflow representation.
+    """
     def __init__(self, ontology_loader: OntologyLoader):
+        """Initialize the planner with an ontology loader for action lookups."""
         self.ontology = ontology_loader
         self._condition_templates = [
             "{{ result.status }} == 'success'",
@@ -53,6 +71,7 @@ class WorkflowPlanner:
         ]
 
     def plan_sequential(self, actions: List[str], domain: str) -> List[PlanStep]:
+        """Create a linear sequence of plan steps from the given actions."""
         steps = []
         for action in actions:
             entry = self.ontology.get_domain(domain).get_entry(action) if self.ontology.get_domain(domain) else None
@@ -64,6 +83,7 @@ class WorkflowPlanner:
         return steps
 
     def plan_with_error_handling(self, actions: List[str], domain: str) -> List[PlanStep]:
+        """Create a plan with retry, timeout, and compensation for each action."""
         steps = []
         for i, action in enumerate(actions):
             entry = self.ontology.get_domain(domain).get_entry(action) if self.ontology.get_domain(domain) else None
@@ -80,6 +100,7 @@ class WorkflowPlanner:
         return steps
 
     def plan_conditional(self, action_true: str, action_false: str, domain: str, condition_expr: Optional[str] = None) -> List[PlanStep]:
+        """Create a conditional branch plan with a condition check and two branches."""
         condition = condition_expr or random.choice(self._condition_templates)
         true_entry = self.ontology.get_domain(domain).get_entry(action_true) if self.ontology.get_domain(domain) else None
         false_entry = self.ontology.get_domain(domain).get_entry(action_false) if self.ontology.get_domain(domain) else None
@@ -90,12 +111,14 @@ class WorkflowPlanner:
         ]
 
     def plan_parallel(self, actions: List[str], domain: str) -> List[PlanStep]:
+        """Create a parallel execution plan with a fan-out node followed by action nodes."""
         return [PlanStep(action="parallel_execution", description="Execute actions in parallel", node_type=NodeType.PARALLEL, parallel_fanout=True)] + [
             PlanStep(action=a, description=(self.ontology.get_domain(domain).get_entry(a).description if self.ontology.get_domain(domain) and self.ontology.get_domain(domain).get_entry(a) else f"Execute {a}"), node_type=NodeType.TASK)
             for a in actions
         ]
 
     def plan_with_approval(self, action: str, domain: str) -> List[PlanStep]:
+        """Create a plan with a human approval gate before an action and compensation on rejection."""
         entry = self.ontology.get_domain(domain).get_entry(action) if self.ontology.get_domain(domain) else None
         return [
             PlanStep(action="human_approval", description="Request human approval", node_type=NodeType.HUMAN_APPROVAL, approval_needed=True),
@@ -104,6 +127,8 @@ class WorkflowPlanner:
         ]
 
     def plan_loop(self, action: str, domain: str) -> List[PlanStep]:
+        """Create a looping plan that iterates over a collection."""
+        entry = self.ontology.get_domain(domain).get_entry(action) if self.ontology.get_domain(domain) else None
         entry = self.ontology.get_domain(domain).get_entry(action) if self.ontology.get_domain(domain) else None
         return [PlanStep(
             action=action,
@@ -113,6 +138,16 @@ class WorkflowPlanner:
         )]
 
     def generate_plan(self, strategy: PlanStrategy, domain: str, count: int = 5) -> List[PlanStep]:
+        """Generate a plan using the specified strategy for the given domain.
+
+        Args:
+            strategy: The planning strategy to use.
+            domain: Target domain for action selection.
+            count: Number of actions to include in the plan.
+
+        Returns:
+            List of PlanStep objects forming the generated plan.
+        """
         domain_obj = self.ontology.get_domain(domain)
         actions = domain_obj.get_actions() if domain_obj else [f"action_{i}" for i in range(count)]
         if count < len(actions):

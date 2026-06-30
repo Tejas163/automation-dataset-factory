@@ -11,6 +11,18 @@ from .reasoning import ReasoningEngine, apply_reasoning_to_record
 
 @dataclass
 class DocSection:
+    """Represents a section of documentation extracted from a file.
+
+    Attributes:
+        title: Title or heading of the section
+        content: Text content of the section
+        source_file: Source file path
+        section_type: Type of section (e.g. text, code_example, python_comment)
+        language: Programming language if the section contains code
+        code_blocks: List of code block strings found in the section
+        headers: List of markdown headers found in the section
+        links: List of markdown link references
+    """
     title: str = ""
     content: str = ""
     source_file: str = ""
@@ -46,11 +58,32 @@ DOC_TASK_TEMPLATES = {
 
 
 class KnowledgeDocExtractor:
+    """Extracts documentation sections, code comments, and examples from repository files.
+
+    Processes markdown, reStructuredText, and plain text documentation files
+    as well as code comments from multiple languages. Generates SFT records
+    for QA, summarization, how-to, planning, and knowledge completion tasks.
+    """
+
     def __init__(self, max_sections: int = 100):
+        """Initialize the documentation extractor.
+
+        Args:
+            max_sections: Maximum number of documentation sections to extract
+        """
         self.max_sections = max_sections
         self.reasoning = ReasoningEngine()
 
     def extract_from_repository(self, files: List[str], repo_path: str) -> Iterator[DocSection]:
+        """Extract documentation sections from documentation files.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+
+        Yields:
+            DocSection instances for each documentation section found
+        """
         count = 0
         doc_files = [f for f in files if self._is_doc_file(f)]
 
@@ -72,6 +105,17 @@ class KnowledgeDocExtractor:
                 count += 1
 
     def extract_code_comments(self, files: List[str], repo_path: str) -> Iterator[DocSection]:
+        """Extract code comments from source files as documentation sections.
+
+        Handles Python, C-style, SQL, and HTML comment formats.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+
+        Yields:
+            DocSection instances for each substantive comment found
+        """
         count = 0
         code_patterns = [
             (r'#\s*(.*?)$', "python_comment"),
@@ -108,6 +152,17 @@ class KnowledgeDocExtractor:
                         count += 1
 
     def extract_examples_from_docs(self, files: List[str], repo_path: str) -> Iterator[DocSection]:
+        """Extract code examples embedded within documentation files.
+
+        Identifies fenced code blocks in markdown, RST, and text files.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+
+        Yields:
+            DocSection instances for each code example found
+        """
         count = 0
         doc_files = [f for f in files if self._is_doc_file(f)]
         for fp in doc_files:
@@ -137,6 +192,18 @@ class KnowledgeDocExtractor:
                     count += 1
 
     def generate_sft_records(self, sections: List[DocSection], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from documentation sections.
+
+        Produces records for doc_question_answering, doc_summarization,
+        doc_how_to, doc_knowledge_completion, and doc_planning tasks.
+
+        Args:
+            sections: List of documentation sections to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each section and task type
+        """
         seen: Set[str] = set()
         for section in sections:
             trace = self.reasoning.generate_doc_reasoning(section.section_type, section.content)

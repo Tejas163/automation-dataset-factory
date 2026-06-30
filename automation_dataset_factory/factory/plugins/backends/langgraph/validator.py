@@ -4,7 +4,10 @@ from .....factory.validators.base import ValidationResult, ValidationLevel
 
 
 class LangGraphValidator:
+    """Validator for LangGraph-specific workflow rules and constraints."""
+
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Runs LangGraph-specific validation checks on the given workflow."""
         results = []
         has_tool = any(n.node_type == NodeType.API for n in workflow.nodes.values())
         has_human = any(n.node_type == NodeType.HUMAN_APPROVAL for n in workflow.nodes.values())

@@ -19,6 +19,30 @@ from ..validators.base import WorkflowValidator
 
 @dataclass
 class PipelineConfig:
+    """Configuration for the pipeline engine.
+
+    Attributes:
+        num_workflows: Number of workflows to generate.
+        seed: Random seed for reproducibility.
+        strategy: Generation strategy (balanced, etc.).
+        domains: List of domain names to cover.
+        sft_output: Path for the output SFT dataset.
+        validate: Whether to validate workflows.
+        repair: Whether to repair invalid workflows.
+        deduplicate: Whether to deduplicate records.
+        quality_threshold: Minimum quality score to accept.
+        curriculum_enabled: Whether to assign curriculum levels.
+        balance_enabled: Whether to balance the dataset.
+        checkpoint_frequency: Records between checkpoint saves.
+        checkpoint_dir: Directory for checkpoint files.
+        resume: Whether to resume from checkpoint.
+        balance_dimensions: Dimensions for dataset balancing.
+        balance_target_per_class: Target records per class.
+        task_families: Optional list of task family filters.
+        parallel_workers: Number of parallel workers.
+        log_interval: Workflows between progress logs.
+        stream_batch_size: Records per streaming batch.
+    """
     num_workflows: int = 1000
     seed: int = 42
     strategy: str = "balanced"
@@ -43,6 +67,21 @@ class PipelineConfig:
 
 @dataclass
 class PipelineStats:
+    """Statistics collected during pipeline execution.
+
+    Attributes:
+        total_workflows: Total workflows generated.
+        total_records: Total SFT records produced.
+        quality_passed: Records that passed quality scoring.
+        quality_rejected: Records rejected by quality scoring.
+        curriculum_by_level: Count of records per curriculum level.
+        task_family_counts: Count of records per task family.
+        domain_counts: Count of records per domain.
+        difficulty_counts: Count of records per difficulty level.
+        total_deduped: Number of duplicate records removed.
+        elapsed_seconds: Total pipeline runtime in seconds.
+        records_per_second: Throughput rate.
+    """
     total_workflows: int = 0
     total_records: int = 0
     quality_passed: int = 0
@@ -56,6 +95,11 @@ class PipelineStats:
     records_per_second: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
+        """Convert pipeline statistics to a dictionary.
+
+        Returns:
+            Dictionary of statistic name-value pairs.
+        """
         return {
             "total_workflows": self.total_workflows,
             "total_records": self.total_records,
@@ -73,6 +117,14 @@ class PipelineStats:
 
 class PipelineEngine:
     def __init__(self, config: Optional[PipelineConfig] = None):
+        """Initialize the pipeline engine.
+
+        Sets up synthesis, instruction generation, curriculum assignment,
+        quality scoring, and workflow validation components.
+
+        Args:
+            config: Optional pipeline configuration; uses defaults if omitted.
+        """
         self.config = config or PipelineConfig()
         self.rng = random.Random(config.seed)
         self.synthesis_engine = SynthesisEngine(self._make_synthesis_config())
@@ -96,6 +148,15 @@ class PipelineEngine:
         )
 
     def run(self) -> Iterator[List[SFTRecord]]:
+        """Run the pipeline and yield batches of SFT records.
+
+        Generates synthetic workflows, produces instruction records,
+        filters by task family, scores quality, deduplicates, assigns
+        curriculum levels, and yields batches for streaming output.
+
+        Yields:
+            Lists of SFTRecord instances in configurable batch sizes.
+        """
         start = time.time()
         batch: List[SFTRecord] = []
         wf_count = 0
@@ -114,7 +175,7 @@ class PipelineEngine:
 
                 score = self.quality.score_record(record)
                 record.metadata.quality_score = score.overall
-                sig = hashlib.sha256(f"{record.instruction}|{record.task}".encode()).hexdigest()[:16]
+                sig = hashlib.sha256(f"{record.instruction}|{record.input}|{record.output}|{record.task}|{record.metadata.workflow_id}".encode()).hexdigest()[:16]
                 if sig in self._seen_sigs:
                     self.stats.total_deduped += 1
                     continue
@@ -157,6 +218,14 @@ class PipelineEngine:
         self.stats.records_per_second = record_count / self.stats.elapsed_seconds if self.stats.elapsed_seconds > 0 else 0
 
     def run_with_balancing(self) -> BalanceResult:
+        """Run the pipeline and balance the resulting dataset.
+
+        Collects all records from the pipeline run and applies balancing
+        across configured dimensions if enabled.
+
+        Returns:
+            BalanceResult with balanced records and dimension counts.
+        """
         all_records: List[SFTRecord] = []
         for batch in self.run():
             all_records.extend(batch)
@@ -167,6 +236,18 @@ class PipelineEngine:
         return BalanceResult(records=all_records, original_counts={}, balanced_counts={})
 
     def run_pipeline(self, output_path: Optional[str] = None) -> PipelineStats:
+        """Run the full pipeline and write results to disk.
+
+        Executes record generation, writes to the output file in JSONL
+        format, optionally writes balancing statistics, and returns
+        aggregate pipeline statistics.
+
+        Args:
+            output_path: Path for the output file; uses config default if omitted.
+
+        Returns:
+            PipelineStats with final execution statistics.
+        """
         path = output_path or self.config.sft_output
         dir_path = os.path.dirname(path)
         if dir_path:
@@ -190,4 +271,9 @@ class PipelineEngine:
             json.dump(self.stats.to_dict(), f, indent=2)
 
     def get_stats(self) -> PipelineStats:
+        """Get the current pipeline execution statistics.
+
+        Returns:
+            PipelineStats with accumulated execution data.
+        """
         return self.stats

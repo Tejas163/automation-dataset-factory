@@ -1,0 +1,355 @@
+﻿<!--
+Mermaid Source (dataset_lifecycle.md):
+==========================================
+flowchart TD
+    subgraph Raw["Raw Data Sources"]
+        SWG[Synthetic Workflows\nV12 generation]
+        Git[Git Repositories\nV14 corpus]
+        KD[Knowledge Docs\nV15 extraction]
+        OY[Ontology / YAML\nV12 ontology]
+    end
+
+    subgraph V12["V12: Synthetic Generation"]
+        Synth["SynthesisEngine\ntemplate / mutation / planning"]
+        WIR["Workflow IR\n(Intermediate Representation)"]
+        Val["Validation + Repair\nschema / graph / IR / backend"]
+    end
+
+    subgraph V13["V13: Production Pipeline"]
+        QS13[Quality Scoring]
+        CURR[Curriculum Assignment]
+        BAL13[Domain / Difficulty Balancing]
+        BMK[Benchmark Split]
+    end
+
+    subgraph V14_V16["V14 / V16: Corpus & Knowledge"]
+        ING[Corpus Ingestion\nrepos / ZIP / list files]
+        KX[Knowledge Extraction\nAPI / Pattern / Error / Config]
+        SHARD[Sharding\nsize-based partitioning]
+        SPLIT[Train / Eval / Test Splits]
+    end
+
+    subgraph V21["V21: Builder Pipeline (8 record types)"]
+        SFT[SFT Records\nsupervised fine-tuning]
+        DPO[DPO Records\ndirect preference optimization]
+        ORPO[ORPO Records\nodds ratio preference]
+        KTO[KTO Records\nKahneman-Tversky]
+        GRPO[GRPO Records\ngroup relative policy]
+        RLVR[RLVR Records\nreinforcement learning]
+        EVAL[Evaluation Records\nbenchmark samples]
+    end
+
+    subgraph TrainingPhase["Training Phase"]
+        TRAIN[Training\nUnslothTrainer]
+        EV[Evaluation\nMulti-backend eval]
+        BENCH[Benchmarking\nBenchmarkSuite]
+    end
+
+    subgraph Flywheel["Flywheel"]
+        EA[Error Analysis\nErrorAnalysisEngine]
+        HM[Hard Example Mining\nHardExampleMiner]
+        RE[Regeneration\nRegenerationEngine]
+        IMP[Improved Dataset]
+    end
+
+    subgraph Export["Export & Deploy"]
+        MERGE[LoRA Merger]
+        QUANT[Quantization\nGGUF]
+        DEPLOY[Deployment\nHuggingFace Hub]
+    end
+
+    Raw --> V12
+    OY --> V12
+    Synth --> WIR
+    WIR --> Val
+    Val --> V13
+
+    Git --> V14_V16
+    KD --> V14_V16
+    V12 --> V14_V16
+    V13 -.-> V14_V16
+
+    V14_V16 --> ING
+    V14_V16 --> KX
+    ING --> SHARD
+    KX --> SHARD
+    SHARD --> SPLIT
+
+    SPLIT --> V21
+    V21 --> SFT
+    V21 --> DPO
+    V21 --> ORPO
+    V21 --> KTO
+    V21 --> GRPO
+    V21 --> RLVR
+    V21 --> EVAL
+
+    SFT --> TRAIN
+    DPO --> TRAIN
+    ORPO --> TRAIN
+    KTO --> TRAIN
+    GRPO --> TRAIN
+    RLVR --> TRAIN
+    EVAL --> EV
+
+    TRAIN --> EV
+    EV --> BENCH
+    BENCH --> Flywheel
+
+    Flywheel --> EA
+    Flywheel --> HM
+    EA --> RE
+    HM --> RE
+    RE --> IMP
+    IMP -.-> V21
+
+    BENCH --> MERGE
+    MERGE --> QUANT
+    QUANT --> DEPLOY
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#888"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="900" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">Complete Dataset Lifecycle</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">End-to-end flow from raw data sources through V12/V13/V14/V16/V21 pipeline phases to training, evaluation, and deployment</text>
+
+  <!-- ============================================ -->
+  <!-- RAW DATA SOURCES -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="940" height="70" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="500" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#1565C0">Raw Data Sources</text>
+
+  <rect x="45" y="92" width="210" height="28" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="150" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Synthetic Workflows (V12)</text>
+
+  <rect x="270" y="92" width="200" height="28" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="370" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Git Repositories (V14)</text>
+
+  <rect x="485" y="92" width="200" height="28" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="585" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Knowledge Docs (V15)</text>
+
+  <rect x="700" y="92" width="210" height="28" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="805" y="111" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Ontology / YAML (V12)</text>
+
+  <!-- Raw -> V12 arrow -->
+  <path d="M 150 120 L 150 145" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 805 120 L 805 145" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Git/KD -> V14_V16 -->
+  <path d="M 370 120 L 370 145" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 585 120 L 585 145" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- V12: SYNTHETIC GENERATION -->
+  <!-- ============================================ -->
+  <rect x="30" y="150" width="300" height="130" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="180" y="170" text-anchor="middle" font-size="12" font-weight="bold" fill="#00838F">V12: Synthetic Generation</text>
+
+  <rect x="45" y="183" width="270" height="28" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="201" text-anchor="middle" font-size="9" font-weight="bold" fill="#00838F">SynthesisEngine</text>
+  <text x="180" y="212" text-anchor="middle" font-size="8" fill="#555">template / mutation / planning</text>
+
+  <line x1="180" y1="211" x2="180" y2="216" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="45" y="220" width="270" height="25" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="237" text-anchor="middle" font-size="9" font-weight="bold" fill="#00838F">Workflow IR</text>
+
+  <line x1="180" y1="245" x2="180" y2="250" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="45" y="253" width="270" height="25" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="270" text-anchor="middle" font-size="9" font-weight="bold" fill="#00838F">Validation + Repair</text>
+
+  <!-- V12 -> V13 arrow -->
+  <line x1="180" y1="280" x2="180" y2="295" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- V12 -> V14_V16 arrow -->
+  <path d="M 330 215 L 350 215 L 350 170 L 370 170" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- V13: PRODUCTION PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="30" y="300" width="300" height="120" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="180" y="320" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">V13: Production Pipeline</text>
+
+  <rect x="45" y="335" width="270" height="22" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="180" y="351" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Quality Scoring</text>
+
+  <rect x="45" y="362" width="130" height="22" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="110" y="378" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Curriculum Assignment</text>
+
+  <rect x="185" y="362" width="130" height="22" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="250" y="378" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Domain Balancing</text>
+
+  <rect x="115" y="390" width="130" height="22" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="180" y="406" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Benchmark Split</text>
+
+  <!-- V13 -.-> V14_V16 dashed -->
+  <path d="M 330 360 L 350 360 L 350 340 L 370 340" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ============================================ -->
+  <!-- V14 / V16: CORPUS & KNOWLEDGE -->
+  <!-- ============================================ -->
+  <rect x="355" y="150" width="300" height="190" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="505" y="170" text-anchor="middle" font-size="12" font-weight="bold" fill="#6A1B9A">V14 / V16: Corpus &amp; Knowledge</text>
+
+  <rect x="370" y="183" width="270" height="28" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="200" text-anchor="middle" font-size="9" font-weight="bold" fill="#6A1B9A">Corpus Ingestion</text>
+  <text x="505" y="212" text-anchor="middle" font-size="8" fill="#555">repos / ZIP / list files</text>
+
+  <line x1="505" y1="211" x2="505" y2="216" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="220" width="270" height="28" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="237" text-anchor="middle" font-size="9" font-weight="bold" fill="#6A1B9A">Knowledge Extraction</text>
+  <text x="505" y="249" text-anchor="middle" font-size="8" fill="#555">API / Pattern / Error / Config</text>
+
+  <line x1="505" y1="248" x2="505" y2="253" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="257" width="270" height="28" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="274" text-anchor="middle" font-size="9" font-weight="bold" fill="#6A1B9A">Sharding</text>
+  <text x="505" y="286" text-anchor="middle" font-size="8" fill="#555">size-based partitioning</text>
+
+  <line x1="505" y1="285" x2="505" y2="290" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="294" width="270" height="28" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="311" text-anchor="middle" font-size="9" font-weight="bold" fill="#6A1B9A">Train / Eval / Test Splits</text>
+
+  <!-- V14_V16 -> V21 -->
+  <line x1="505" y1="340" x2="505" y2="360" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- V21: BUILDER PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="30" y="430" width="940" height="100" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="500" y="450" text-anchor="middle" font-size="12" font-weight="bold" fill="#2E7D32">V21: Builder Pipeline (8 record types)</text>
+
+  <rect x="45" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="95" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">SFT Records</text>
+  <text x="95" y="500" text-anchor="middle" font-size="7" fill="#555">supervised FT</text>
+
+  <rect x="155" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="205" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">DPO Records</text>
+  <text x="205" y="500" text-anchor="middle" font-size="7" fill="#555">direct pref.</text>
+
+  <rect x="265" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="315" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">ORPO Records</text>
+  <text x="315" y="500" text-anchor="middle" font-size="7" fill="#555">odds ratio</text>
+
+  <rect x="375" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="425" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">KTO Records</text>
+  <text x="425" y="500" text-anchor="middle" font-size="7" fill="#555">Kahneman-Tv.</text>
+
+  <rect x="485" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="535" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">GRPO Records</text>
+  <text x="535" y="500" text-anchor="middle" font-size="7" fill="#555">group rel.</text>
+
+  <rect x="595" y="468" width="100" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="645" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">RLVR Records</text>
+  <text x="645" y="500" text-anchor="middle" font-size="7" fill="#555">RL</text>
+
+  <rect x="705" y="468" width="120" height="48" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="765" y="485" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">Eval Records</text>
+  <text x="765" y="500" text-anchor="middle" font-size="7" fill="#555">benchmark</text>
+
+  <!-- V21 -> Training arrows -->
+  <path d="M 95 516 L 95 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 205 516 L 205 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 315 516 L 315 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 425 516 L 425 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 535 516 L 535 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 645 516 L 645 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Eval -> EV -->
+  <path d="M 765 516 L 765 545" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- TRAINING PHASE -->
+  <!-- ============================================ -->
+  <rect x="30" y="550" width="400" height="100" rx="8" fill="#FCE4EC" stroke="#F48FB1" stroke-width="2"/>
+  <text x="230" y="570" text-anchor="middle" font-size="12" font-weight="bold" fill="#AD1457">Training Phase</text>
+
+  <rect x="45" y="585" width="120" height="48" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105" y="602" text-anchor="middle" font-size="9" font-weight="bold" fill="#AD1457">Training</text>
+  <text x="105" y="618" text-anchor="middle" font-size="8" fill="#555">UnslothTrainer</text>
+
+  <line x1="165" y1="609" x2="178" y2="609" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="182" y="585" width="120" height="48" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="242" y="602" text-anchor="middle" font-size="9" font-weight="bold" fill="#AD1457">Evaluation</text>
+  <text x="242" y="618" text-anchor="middle" font-size="8" fill="#555">Multi-backend</text>
+
+  <line x1="302" y1="609" x2="315" y2="609" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="318" y="585" width="100" height="48" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="368" y="602" text-anchor="middle" font-size="9" font-weight="bold" fill="#AD1457">Benchmarking</text>
+  <text x="368" y="618" text-anchor="middle" font-size="8" fill="#555">BenchmarkSuite</text>
+
+  <!-- Training -> Flywheel arrow -->
+  <line x1="368" y1="650" x2="368" y2="680" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- FLYWHEEL -->
+  <!-- ============================================ -->
+  <rect x="30" y="685" width="400" height="120" rx="8" fill="#FFF8E1" stroke="#FFE082" stroke-width="2"/>
+  <text x="230" y="705" text-anchor="middle" font-size="12" font-weight="bold" fill="#F57F17">Flywheel</text>
+
+  <rect x="45" y="720" width="170" height="28" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="130" y="738" text-anchor="middle" font-size="9" font-weight="bold" fill="#F57F17">ErrorAnalysisEngine</text>
+
+  <rect x="225" y="720" width="190" height="28" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="320" y="738" text-anchor="middle" font-size="9" font-weight="bold" fill="#F57F17">HardExampleMiner</text>
+
+  <!-- arrows to Regeneration -->
+  <line x1="130" y1="748" x2="200" y2="765" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="320" y1="748" x2="200" y2="765" stroke="#555" stroke-width="1.5"/>
+
+  <rect x="130" y="768" width="140" height="25" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="200" y="785" text-anchor="middle" font-size="9" font-weight="bold" fill="#F57F17">RegenerationEngine</text>
+
+  <line x1="200" y1="793" x2="200" y2="800" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="150" y="803" width="100" height="20" rx="4" fill="#fff" stroke="#FFD54F" stroke-width="1"/>
+  <text x="200" y="818" text-anchor="middle" font-size="8" font-weight="bold" fill="#F57F17">Improved Dataset</text>
+
+  <!-- IMP -.-> V21 dashed -->
+  <path d="M 200 823 L 200 845 L 535 845 L 535 530" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ============================================ -->
+  <!-- EXPORT & DEPLOY -->
+  <!-- ============================================ -->
+  <rect x="460" y="550" width="510" height="100" rx="8" fill="#EFEBE9" stroke="#BCAAA4" stroke-width="2"/>
+  <text x="715" y="570" text-anchor="middle" font-size="12" font-weight="bold" fill="#5D4037">Export &amp; Deploy</text>
+
+  <rect x="475" y="585" width="130" height="48" rx="5" fill="#fff" stroke="#A1887F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="540" y="605" text-anchor="middle" font-size="9" font-weight="bold" fill="#5D4037">LoRA Merger</text>
+  <text x="540" y="620" text-anchor="middle" font-size="8" fill="#555">merge weights</text>
+
+  <line x1="605" y1="609" x2="620" y2="609" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="625" y="585" width="140" height="48" rx="5" fill="#fff" stroke="#A1887F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="695" y="605" text-anchor="middle" font-size="9" font-weight="bold" fill="#5D4037">Quantization</text>
+  <text x="695" y="620" text-anchor="middle" font-size="8" fill="#555">GGUF</text>
+
+  <line x1="765" y1="609" x2="780" y2="609" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="785" y="585" width="170" height="48" rx="5" fill="#fff" stroke="#A1887F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="870" y="605" text-anchor="middle" font-size="9" font-weight="bold" fill="#5D4037">Deployment</text>
+  <text x="870" y="620" text-anchor="middle" font-size="8" fill="#555">HuggingFace Hub</text>
+
+  <!-- Benchmark -> Export -->
+  <line x1="400" y1="609" x2="468" y2="609" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Eval -> EV arrow placeholder (already handled) -->
+  <text x="500" y="860" font-size="10" fill="#999" text-anchor="middle">Color legend: Blue = Raw Data | Cyan = V12 Synthetic | Purple = V14/V16 Corpus | Green = V21 Records | Pink = Training | Yellow = Flywheel | Brown = Export</text>
+</svg>

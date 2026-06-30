@@ -15,6 +15,8 @@ from ..ir.models import SFTRecord
 
 @dataclass
 class StageResult:
+    """Result metrics for a single curriculum training stage."""
+
     stage_name: str
     sequence_length: int
     records_processed: int
@@ -26,6 +28,7 @@ class StageResult:
     completed: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
+        """Convert stage result to a serializable dictionary."""
         return {
             "stage_name": self.stage_name,
             "sequence_length": self.sequence_length,
@@ -41,6 +44,8 @@ class StageResult:
 
 @dataclass
 class CurriculumSummary:
+    """Aggregated summary of all curriculum training stages."""
+
     stages: List[StageResult] = field(default_factory=list)
     total_records: int = 0
     total_sequences: int = 0

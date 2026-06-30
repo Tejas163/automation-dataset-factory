@@ -1,0 +1,121 @@
+{
+  "result": {
+    "iterations": [
+      {
+        "iteration": 0,
+        "overall_score": 0.0,
+        "per_backend": {},
+        "num_evaluated": 0,
+        "stage": "benchmark_again",
+        "failure_analysis": {
+          "total_failures": 0,
+          "failed_backends": [],
+          "details": {}
+        },
+        "hard_examples": {
+          "num_hard_examples": 0,
+          "per_backend": {},
+          "examples": {}
+        },
+        "new_samples": [],
+        "enhanced_size": 0,
+        "final_score": 0.0,
+        "score_delta": 0.0
+      },
+      {
+        "iteration": 1,
+        "overall_score": 0.0,
+        "per_backend": {},
+        "num_evaluated": 0,
+        "stage": "benchmark_again",
+        "failure_analysis": {
+          "total_failures": 0,
+          "failed_backends": [],
+          "details": {}
+        },
+        "hard_examples": {
+          "num_hard_examples": 0,
+          "per_backend": {},
+          "examples": {}
+        },
+        "new_samples": [],
+        "enhanced_size": 0,
+        "final_score": 0.0,
+        "score_delta": 0.0
+      },
+      {
+        "iteration": 2,
+        "overall_score": 0.0,
+        "per_backend": {},
+        "num_evaluated": 0,
+        "stage": "benchmark_again",
+        "failure_analysis": {
+          "total_failures": 0,
+          "failed_backends": [],
+          "details": {}
+        },
+        "hard_examples": {
+          "num_hard_examples": 0,
+          "per_backend": {},
+          "examples": {}
+        },
+        "new_samples": [],
+        "enhanced_size": 0,
+        "final_score": 0.0,
+        "score_delta": 0.0
+      },
+      {
+        "iteration": 3,
+        "overall_score": 0.0,
+        "per_backend": {},
+        "num_evaluated": 0,
+        "stage": "benchmark_again",
+        "failure_analysis": {
+          "total_failures": 0,
+          "failed_backends": [],
+          "details": {}
+        },
+        "hard_examples": {
+          "num_hard_examples": 0,
+          "per_backend": {},
+          "examples": {}
+        },
+        "new_samples": [],
+        "enhanced_size": 0,
+        "final_score": 0.0,
+        "score_delta": 0.0
+      },
+      {
+        "iteration": 4,
+        "overall_score": 0.0,
+        "per_backend": {},
+        "num_evaluated": 0,
+        "stage": "benchmark_again",
+        "failure_analysis": {
+          "total_failures": 0,
+          "failed_backends": [],
+          "details": {}
+        },
+        "hard_examples": {
+          "num_hard_examples": 0,
+          "per_backend": {},
+          "examples": {}
+        },
+        "new_samples": [],
+        "enhanced_size": 0,
+        "final_score": 0.0,
+        "score_delta": 0.0
+      }
+    ],
+    "total_iterations": 5,
+    "initial_score": 0.0,
+    "final_score": 0.0,
+    "improvement": 0.0,
+    "converged": false,
+    "elapsed_seconds": 0.0
+  },
+  "prev_score": 0.0,
+  "iteration": 4,
+  "train_samples": [],
+  "eval_samples": []
+}

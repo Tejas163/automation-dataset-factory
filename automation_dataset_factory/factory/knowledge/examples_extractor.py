@@ -11,6 +11,20 @@ from .reasoning import ReasoningEngine, apply_reasoning_to_record
 
 @dataclass
 class RunnableExample:
+    """Represents a runnable code example extracted from a repository.
+
+    Attributes:
+        title: Title of the example
+        code: Source code content
+        language: Programming language of the example
+        description: Human-readable description
+        source_file: Source file path
+        inputs: Expected input parameters
+        outputs: Expected output values
+        dependencies: List of library/package dependencies
+        setup_steps: Steps required to set up the example
+        expected_result: Description of the expected result
+    """
     title: str = ""
     code: str = ""
     language: str = ""
@@ -35,11 +49,34 @@ EXAMPLE_PATTERNS = [
 
 
 class ExamplesExtractor:
+    """Extracts runnable code examples from repository files and documentation.
+
+    Scans example directories, test files, and embedded code blocks in docs.
+    Generates SFT records for explanation, modification, code completion,
+    backend translation, optimization, and security review tasks.
+    """
+
     def __init__(self, max_examples: int = 50):
+        """Initialize the examples extractor.
+
+        Args:
+            max_examples: Maximum number of examples to extract
+        """
         self.max_examples = max_examples
         self.reasoning = ReasoningEngine()
 
     def extract_from_repository(self, files: List[str], repo_path: str) -> Iterator[RunnableExample]:
+        """Extract runnable examples from repository files.
+
+        Looks in standard example directories and standalone code files.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+
+        Yields:
+            RunnableExample instances for each code file found
+        """
         count = 0
         examples_dirs = ["examples", "example", "samples", "sample", "demo", "tutorial", "tests"]
         example_files = []

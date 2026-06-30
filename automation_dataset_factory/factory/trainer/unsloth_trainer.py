@@ -14,6 +14,8 @@ SUPPORTED_MODEL_TYPES = [
 
 @dataclass
 class TrainerProgress:
+    """Tracks training progress metrics including loss, learning rate, and throughput."""
+
     current_epoch: int = 0
     current_step: int = 0
     total_steps: int = 0
@@ -26,6 +28,7 @@ class TrainerProgress:
     grad_norm: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
+        """Convert progress to a serializable dictionary."""
         return {
             "current_epoch": self.current_epoch,
             "current_step": self.current_step,
@@ -40,6 +43,7 @@ class TrainerProgress:
         }
 
     def to_markdown(self) -> str:
+        """Render progress as a Markdown string."""
         lines = ["## Trainer Progress\n"]
         lines.append(f"- **Epoch:** {self.current_epoch}")
         lines.append(f"- **Step:** {self.current_step}/{self.total_steps}")
@@ -54,6 +58,7 @@ class TrainerProgress:
 
 @dataclass
 class UnslothTrainerConfig:
+    """Configuration for the UnslothTrainer including model, training, and LoRA settings."""
     model_name_or_path: str = "unsloth/Qwen2.5-7B-bnb-4bit"
     model_type: str = "Qwen2.5"
     output_dir: str = "output"
@@ -89,7 +94,14 @@ class UnslothTrainerConfig:
 
 
 class UnslothTrainer:
+    """Wrapper around Unsloth's FastLanguageModel for efficient fine-tuning."""
+
     def __init__(self, config: Optional[UnslothTrainerConfig] = None):
+        """Initialize the trainer with an optional configuration.
+
+        Args:
+            config: Trainer configuration. Uses defaults if None.
+        """
         self.config = config or UnslothTrainerConfig()
         self._model = None
         self._tokenizer = None
@@ -98,6 +110,7 @@ class UnslothTrainer:
         self.progress = TrainerProgress()
 
     def _check_deps(self):
+        """Verify that the unsloth package is installed."""
         try:
             import unsloth
         except ImportError:
@@ -106,6 +119,7 @@ class UnslothTrainer:
             )
 
     def _get_model_class(self):
+        """Get the appropriate FastLanguageModel class for the configured model type."""
         mt = self.config.model_type.lower()
         if mt == "qwen3":
             from unsloth import FastLanguageModel
@@ -130,6 +144,7 @@ class UnslothTrainer:
             return FastLanguageModel, None
 
     def load_model(self):
+        """Load the base model and apply LoRA adapters if configured."""
         self._check_deps()
         from unsloth import FastLanguageModel
         import torch
@@ -164,6 +179,14 @@ class UnslothTrainer:
         return model, tokenizer
 
     def _build_dataset(self, dataset):
+        """Convert dataset to ShareGPT format if needed.
+
+        Args:
+            dataset: Input dataset in chat or other format.
+
+        Returns:
+            Dataset in ShareGPT format for SFTTrainer.
+        """
         from unsloth import to_sharegpt
         if hasattr(dataset, "format") and dataset.format == "chat":
             return to_sharegpt(
@@ -180,6 +203,16 @@ class UnslothTrainer:
         eval_dataset=None,
         callbacks: Optional[List[Callable]] = None,
     ) -> Dict[str, Any]:
+        """Run model training with the SFTTrainer.
+
+        Args:
+            train_dataset: Dataset for training.
+            eval_dataset: Optional dataset for evaluation during training.
+            callbacks: Optional list of callback functions.
+
+        Returns:
+            Dictionary with global_step, training_loss, elapsed_seconds, and metrics.
+        """
         self._check_deps()
         from transformers import TrainingArguments
         from unsloth import is_bfloat16_supported
@@ -261,6 +294,15 @@ class UnslothTrainer:
         return result
 
     def train_on_dataloader(self, dataloader_iterator: Iterator, total_steps: int) -> Dict[str, Any]:
+        """Train using a dataloader iterator with a fixed number of steps.
+
+        Args:
+            dataloader_iterator: Iterator yielding training batches.
+            total_steps: Maximum number of training steps.
+
+        Returns:
+            Dictionary with global_step, training_loss, elapsed_seconds, and metrics.
+        """
         self._check_deps()
         from transformers import TrainingArguments
         from unsloth import is_bfloat16_supported
@@ -323,6 +365,11 @@ class UnslothTrainer:
         return result
 
     def save_checkpoint(self, path: str):
+        """Save model and tokenizer checkpoint to a directory.
+
+        Args:
+            path: Directory path to save the checkpoint.
+        """
         if self._trainer is not None:
             self._trainer.save_model(path)
         elif self._model is not None:
@@ -331,6 +378,11 @@ class UnslothTrainer:
             self._tokenizer.save_pretrained(path)
 
     def load_checkpoint(self, path: str):
+        """Load a model and tokenizer from a checkpoint directory.
+
+        Args:
+            path: Directory path containing the checkpoint.
+        """
         self._check_deps()
         from unsloth import FastLanguageModel
 
@@ -345,14 +397,30 @@ class UnslothTrainer:
         self._tokenizer = tokenizer
 
     def get_model(self):
+        """Get the loaded model instance.
+
+        Returns:
+            The underlying model or None if not loaded.
+        """
         return self._model
 
     def get_tokenizer(self):
+        """Get the loaded tokenizer instance.
+
+        Returns:
+            The underlying tokenizer or None if not loaded.
+        """
         return self._tokenizer
 
     def get_training_tokenizer(self):
+        """Get the TrainingTokenizer wrapper instance.
+
+        Returns:
+            TrainingTokenizer or None if not initialized.
+        """
         return self._training_tokenizer
 
     @property
     def is_loaded(self) -> bool:
+        """Check whether the model has been loaded."""
         return self._model is not None

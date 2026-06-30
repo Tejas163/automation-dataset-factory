@@ -1,0 +1,89 @@
+site_name: Automation Dataset Factory
+site_description: Enterprise-grade synthetic dataset generation framework for training Small Language Models on enterprise automation
+site_url: https://automation-dataset-factory.readthedocs.io
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.tabs.link
+    - announce.dismiss
+
+nav:
+  - Home: README.md
+  - Overview: docs/Overview.md
+  - Architecture: docs/Architecture.md
+  - Dataset Pipeline: docs/DatasetPipeline.md
+  - Training Pipeline: docs/TrainingPipeline.md
+  - Knowledge Extraction: docs/KnowledgeExtraction.md
+  - Corpus Builder: docs/CorpusBuilder.md
+  - Backend Plugins: docs/BackendPlugins.md
+  - Examples:
+      - Generate Dataset: examples/example_generate_dataset.md
+      - Train Model: examples/example_train_model.md
+      - Extract Knowledge: examples/example_extract_knowledge.md
+      - Build Corpus: examples/example_build_corpus.md
+      - CLI Reference: examples/example_cli.md
+      - Python API: examples/example_api.md
+  - CLI Reference: docs/CLI.md
+  - FAQ: docs/FAQ.md
+  - Troubleshooting: docs/Troubleshooting.md
+  - Performance: docs/Performance.md
+  - Developer Guide: docs/DeveloperGuide.md
+  - Research: docs/Research.md
+  - Version History: docs/VersionHistory.md
+  - API Reference: api/
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      enable:
+        - handlers
+      handlers:
+        python:
+          paths:
+            - automation_dataset_factory
+          options:
+            show_source: true
+            show_bases: true
+            show_docstring_description: true
+            docstring_style: google
+            members_order: source
+            group_by_category: true
+            show_if_no_docstring: false
+  - git-revision-date-localized
+  - minify:
+      html: true
+      css: true
+      js: true
+
+extra_css:
+  - docs/stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed
+  - pymdownx.tasklist
+  - pymdownx.emoji
+  - pymdownx.keys
+  - toc:
+      permalink: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Tejas163/automation-dataset-factory
+      name: automation-dataset-factory on GitHub
+  version: 1.0.0
+  generator: false

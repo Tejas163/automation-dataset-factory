@@ -9,6 +9,16 @@ from ..ir.models import SFTRecord, SFTMetadata
 
 @dataclass
 class DocPair:
+    """A pair of instruction and output text extracted from documentation.
+
+    Attributes:
+        instruction: The instruction text for the SFT record.
+        input_text: The input/context text.
+        output_text: The expected output text.
+        task: The task family identifier.
+        domain: The domain of the documentation.
+        source_file: Path to the source documentation file.
+    """
     instruction: str
     input_text: str
     output_text: str
@@ -19,9 +29,26 @@ class DocPair:
 
 class DocExtractor:
     def __init__(self, max_doc_pairs: int = 50):
+        """Initialize the documentation extractor.
+
+        Args:
+            max_doc_pairs: Maximum number of doc pairs to extract per repo.
+        """
         self.max_doc_pairs = max_doc_pairs
 
     def extract(self, repo_path: str, files: List[str]) -> Iterator[DocPair]:
+        """Extract documentation pairs from repository files.
+
+        Identifies documentation files and processes README and other doc
+        files to produce instruction-output pairs.
+
+        Args:
+            repo_path: Path to the repository.
+            files: List of file paths to analyze.
+
+        Yields:
+            DocPair instances extracted from documentation.
+        """
         doc_files = [f for f in files if self._is_doc_file(f)]
         count = 0
 
@@ -49,6 +76,16 @@ class DocExtractor:
                 count += 1
 
     def extract_readme(self, repo_path: str) -> Optional[str]:
+        """Extract the contents of a README file from the repository.
+
+        Searches the repository tree for common README filenames.
+
+        Args:
+            repo_path: Path to the repository.
+
+        Returns:
+            The README file contents as a string, or None if not found.
+        """
         for root, _, files in os.walk(repo_path):
             for fn in files:
                 if fn.lower() in ("readme.md", "readme.rst", "readme.txt", "readme"):
@@ -60,6 +97,17 @@ class DocExtractor:
         return None
 
     def extract_comments_from_files(self, files: List[str]) -> List[str]:
+        """Extract inline comments from source code files.
+
+        Parses comments from Python, JavaScript, TypeScript, shell, YAML,
+        Go, and Java files using regex patterns.
+
+        Args:
+            files: List of file paths to extract comments from.
+
+        Returns:
+            List of comment text strings (max 100).
+        """
         comments = []
         for fp in files[:50]:
             if not fp.endswith((".py", ".js", ".ts", ".sh", ".yaml", ".yml", ".go", ".java")):
@@ -79,6 +127,19 @@ class DocExtractor:
 
     def generate_sft_records(self, doc_pairs: Iterator[DocPair],
                               workflow_id: str = "", backend: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from documentation pairs.
+
+        Converts DocPair instances into proper SFTRecord objects with
+        metadata for downstream use.
+
+        Args:
+            doc_pairs: Iterator of DocPair instances.
+            workflow_id: Optional workflow ID to attach to records.
+            backend: Backend technology name for metadata.
+
+        Yields:
+            SFTRecord instances created from each DocPair.
+        """
         for pair in doc_pairs:
             record = SFTRecord(
                 id=str(uuid4()),

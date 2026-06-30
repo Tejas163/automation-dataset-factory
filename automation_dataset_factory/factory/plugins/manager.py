@@ -9,92 +9,75 @@ from ..validators.base import ValidationResult
 
 
 class BackendPlugin(ABC):
+    """Abstract base class for backend plugins that generate and validate workflow code."""
+
     @property
     @abstractmethod
     def name(self) -> str:
-        ...
+        """Returns the unique name identifier for this backend plugin."""
 
     @abstractmethod
     def generate(self, workflow: Workflow) -> str:
-        ...
+        """Generates backend-specific code from the given workflow model."""
 
     @abstractmethod
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
-        ...
+        """Validates the workflow against backend-specific rules and constraints."""
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the templates directory, if one exists."""
         return None
 
     def ontology_path(self) -> Optional[str]:
+        """Returns the path to the ontology file, if one exists."""
         return None
 
 
 @dataclass
 class PluginRegistry:
+    """Registry that maps backend plugin names to their plugin instances."""
+
     backends: Dict[str, BackendPlugin] = field(default_factory=dict)
 
     def register(self, plugin: BackendPlugin):
-        self.backends[plugin.name] = plugin
+        """Registers a backend plugin under its name."""
 
     def get(self, name: str) -> Optional[BackendPlugin]:
-        return self.backends.get(name)
+        """Retrieves a backend plugin by name, or None if not found."""
 
     def list(self) -> List[str]:
-        return list(self.backends.keys())
+        """Returns a list of all registered backend plugin names."""
 
     def unload(self, name: str):
-        self.backends.pop(name, None)
+        """Removes a backend plugin from the registry by name."""
 
 
 class PluginManager:
+    """Manages loading, registration, and code generation for backend plugins."""
+
     def __init__(self):
-        self.registry = PluginRegistry()
+        """Initializes the PluginManager with an empty PluginRegistry."""
 
     def load_plugin(self, plugin: BackendPlugin):
-        self.registry.register(plugin)
+        """Registers a single backend plugin instance directly."""
 
     def load_backend(self, name: str) -> Optional[BackendPlugin]:
-        try:
-            module = importlib.import_module(f"..plugins.backends.{name}.backend", __package__)
-            for attr_name in dir(module):
-                attr = getattr(module, attr_name)
-                if isinstance(attr, type) and issubclass(attr, BackendPlugin) and attr is not BackendPlugin:
-                    instance = attr()
-                    self.registry.register(instance)
-                    return instance
-        except (ImportError, AttributeError) as e:
-            return None
+        """Dynamically imports and registers a backend plugin by name."""
 
     def load_all_backends(self):
-        backend_dir = os.path.join(os.path.dirname(__file__), "backends")
-        if os.path.isdir(backend_dir):
-            for name in os.listdir(backend_dir):
-                if os.path.isdir(os.path.join(backend_dir, name)) and not name.startswith('__'):
-                    self.load_backend(name)
+        """Discovers and loads all available backend plugins from the backends directory."""
 
     def get_backend(self, name: str) -> Optional[BackendPlugin]:
-        return self.registry.get(name)
+        """Retrieves a registered backend plugin by name."""
 
     def list_backends(self) -> List[str]:
-        return self.registry.list()
+        """Returns a list of all registered backend names."""
 
     def generate(self, backend: str, workflow: Workflow) -> str:
-        plugin = self.registry.get(backend)
-        if not plugin:
-            raise ValueError(f"Unknown backend: {backend}. Available: {self.list_backends()}")
-        return plugin.generate(workflow)
+        """Generates backend-specific code for the given workflow."""
 
     def validate(self, backend: str, workflow: Workflow) -> List[ValidationResult]:
-        plugin = self.registry.get(backend)
-        if not plugin:
-            raise ValueError(f"Unknown backend: {backend}")
-        return plugin.validate(workflow)
+        """Validates the workflow against the given backend's rules."""
 
     def export_templates(self, backend: str, path: str):
-        plugin = self.registry.get(backend)
-        if not plugin:
-            raise ValueError(f"Unknown backend: {backend}")
-        td = plugin.templates_dir()
-        if td and os.path.isdir(td):
-            import shutil
-            shutil.copytree(td, path, dirs_exist_ok=True)
+        """Copies a backend's template directory to the specified path."""

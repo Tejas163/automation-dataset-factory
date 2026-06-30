@@ -4,6 +4,14 @@ from .....factory.validators.base import ValidationResult, ValidationLevel
 
 
 def validate_cloudslang(workflow: Workflow) -> List[ValidationResult]:
+    """Validates a workflow against CloudSlang rules.
+
+    Args:
+        workflow: The workflow to validate.
+
+    Returns:
+        A list of validation results.
+    """
     results = []
     valid_namespaces = {"cloudslang", "io.cloudslang", "com.cloudslang", "base", "strings", "lists", "maps", "http", "system"}
     ns = workflow.metadata.name.split(".")[0].lower() if workflow.metadata.name else ""
@@ -20,5 +28,8 @@ def validate_cloudslang(workflow: Workflow) -> List[ValidationResult]:
 
 
 class CloudSlangValidator:
+    """Validator for CloudSlang-specific workflow rules and constraints."""
+
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Runs CloudSlang-specific validation checks on the given workflow."""
         return validate_cloudslang(workflow)

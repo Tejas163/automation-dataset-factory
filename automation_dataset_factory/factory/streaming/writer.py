@@ -10,6 +10,13 @@ from ..exporters.base import get_sft_exporter
 
 @dataclass
 class StreamStats:
+    """Statistics for the stream writer.
+
+    Attributes:
+        records_written: Total number of records written.
+        bytes_written: Total bytes written to output.
+        current_file: Path to the current output file.
+    """
     records_written: int = 0
     bytes_written: int = 0
     current_file: str = ""
@@ -18,6 +25,16 @@ class StreamStats:
 class StreamWriter:
     def __init__(self, output_path: str, fmt: str = "jsonl",
                  batch_size: int = 100, max_file_size_mb: int = 500):
+        """Initialize the stream writer.
+
+        Creates the output directory if it does not exist.
+
+        Args:
+            output_path: Path for the output file.
+            fmt: Output format (jsonl, parquet, sqlite, duckdb).
+            batch_size: Number of records to buffer before writing.
+            max_file_size_mb: Maximum file size in MB before rotating.
+        """
         self.output_path = os.path.abspath(output_path)
         self.fmt = fmt
         self.batch_size = batch_size
@@ -30,6 +47,16 @@ class StreamWriter:
         os.makedirs(os.path.dirname(self.output_path) or ".", exist_ok=True)
 
     def write(self, record: SFTRecord) -> bool:
+        """Write a single record to the output stream.
+
+        Buffers records and flushes when the batch size is reached.
+
+        Args:
+            record: The SFTRecord to write.
+
+        Returns:
+            True if the record was accepted.
+        """
         with self._lock:
             self._batch.append(record)
             if len(self._batch) >= self.batch_size:
@@ -37,6 +64,14 @@ class StreamWriter:
             return True
 
     def write_batch(self, records: list) -> int:
+        """Write a batch of records to the output stream.
+
+        Args:
+            records: List of SFTRecord instances to write.
+
+        Returns:
+            Number of records successfully written.
+        """
         count = 0
         for record in records:
             if self.write(record):
@@ -44,10 +79,17 @@ class StreamWriter:
         return count
 
     def flush(self):
+        """Flush any buffered records to disk immediately.
+        """
         with self._lock:
             self._flush_batch()
 
     def get_stats(self) -> StreamStats:
+        """Get current stream writer statistics.
+
+        Returns:
+            StreamStats with records written, bytes written, and current file.
+        """
         with self._lock:
             return StreamStats(
                 records_written=self._stats.records_written,

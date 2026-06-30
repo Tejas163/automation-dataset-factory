@@ -4,6 +4,16 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class CorpusWorkspace:
+    """Configuration for corpus workspace storage.
+
+    Attributes:
+        path: Filesystem path to the workspace directory.
+        max_size_gb: Maximum workspace size in gigabytes.
+        max_repo_size_gb: Maximum size per individual repository.
+        max_cache_gb: Maximum cache size in gigabytes.
+        min_free_disk_gb: Minimum free disk space required.
+        cleanup_on_exit: Whether to clean up workspace on pipeline exit.
+    """
     path: str = "workspace/corpus"
     max_size_gb: int = 20
     max_repo_size_gb: int = 2
@@ -14,6 +24,16 @@ class CorpusWorkspace:
 
 @dataclass
 class CorpusProcessing:
+    """Configuration for corpus processing behavior.
+
+    Attributes:
+        workers: Number of parallel worker threads.
+        checkpoint_interval: Number of repos between checkpoints.
+        max_retries_per_repo: Maximum fetch retry attempts per repo.
+        retry_delay_seconds: Delay between retry attempts in seconds.
+        shallow_clone_depth: Git shallow clone depth.
+        sparse_checkout: Whether to use sparse git checkout.
+    """
     workers: int = 4
     checkpoint_interval: int = 1
     max_retries_per_repo: int = 3
@@ -24,6 +44,17 @@ class CorpusProcessing:
 
 @dataclass
 class CorpusFilters:
+    """Configuration for repository filtering.
+
+    Attributes:
+        max_repos: Maximum number of repos to process (0 = unlimited).
+        min_stars: Minimum GitHub stars required.
+        licenses: Allowed repository licenses.
+        exclude_licenses: Licenses to exclude.
+        branches: Git branches to check out.
+        max_file_size_mb: Maximum individual file size in MB.
+        exclude_patterns: Glob patterns for files to exclude.
+    """
     max_repos: int = 0
     min_stars: int = 0
     licenses: List[str] = field(default_factory=list)
@@ -38,6 +69,12 @@ class CorpusFilters:
 
 @dataclass
 class CorpusTechnologies:
+    """Configuration for technology detection.
+
+    Attributes:
+        enabled: List of enabled automation technology names.
+        min_confidence: Minimum confidence threshold for detection.
+    """
     enabled: List[str] = field(default_factory=lambda: [
         "cloudslang", "github_actions", "gitlab_ci", "azure_devops",
         "jenkins", "terraform", "ansible", "kubernetes", "docker_compose",
@@ -50,6 +87,17 @@ class CorpusTechnologies:
 
 @dataclass
 class CorpusDataset:
+    """Configuration for dataset output.
+
+    Attributes:
+        format: Output format (jsonl, parquet, etc.).
+        output: Path to the output dataset file.
+        benchmark_output: Directory for benchmark outputs.
+        generate_benchmarks: Whether to generate benchmark data.
+        quality_threshold: Minimum quality score to accept records.
+        max_records_per_repo: Maximum records per repository.
+        task_families: Optional list of task families to filter by.
+    """
     format: str = "jsonl"
     output: str = "datasets/corpus_sft.jsonl"
     benchmark_output: str = "benchmarks/corpus/"
@@ -61,6 +109,13 @@ class CorpusDataset:
 
 @dataclass
 class CorpusCheckpoint:
+    """Configuration for checkpoint persistence.
+
+    Attributes:
+        path: Filesystem path for checkpoint storage.
+        auto_save: Whether to automatically save checkpoints.
+        keep_last: Number of recent checkpoints to retain.
+    """
     path: str = "checkpoints/corpus"
     auto_save: bool = True
     keep_last: int = 5
@@ -68,12 +123,32 @@ class CorpusCheckpoint:
 
 @dataclass
 class CorpusLogging:
+    """Configuration for pipeline logging.
+
+    Attributes:
+        level: Logging level (INFO, DEBUG, etc.).
+        log_interval: Number of repos between progress log messages.
+    """
     level: str = "INFO"
     log_interval: int = 10
 
 
 @dataclass
 class CorpusConfig:
+    """Top-level configuration for the corpus pipeline.
+
+    Groups all sub-configurations for workspace, processing, filters,
+    technologies, dataset, checkpoint, and logging settings.
+
+    Attributes:
+        workspace: Workspace storage configuration.
+        processing: Processing behavior configuration.
+        filters: Repository and file filtering configuration.
+        technologies: Technology detection configuration.
+        dataset: Dataset output configuration.
+        checkpoint: Checkpoint persistence configuration.
+        logging: Logging configuration.
+    """
     workspace: CorpusWorkspace = field(default_factory=CorpusWorkspace)
     processing: CorpusProcessing = field(default_factory=CorpusProcessing)
     filters: CorpusFilters = field(default_factory=CorpusFilters)
@@ -84,6 +159,15 @@ class CorpusConfig:
 
     @classmethod
     def from_yaml(cls, path: str) -> "CorpusConfig":
+        """Create a CorpusConfig from a YAML configuration file.
+
+        Args:
+            path: Path to the YAML configuration file.
+
+        Returns:
+            A new CorpusConfig instance with values from the YAML file,
+            or a default config if loading fails.
+        """
         try:
             import yaml
             with open(path, "r", encoding="utf-8") as f:

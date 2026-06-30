@@ -8,11 +8,15 @@ from .validator import CamundaValidator
 
 
 class CamundaBackend(BackendPlugin):
+    """Backend plugin for generating Camunda BPMN workflow XML."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'camunda'."""
         return "camunda"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates a Camunda BPMN XML string from the given workflow model."""
         name = workflow.metadata.name.replace(" ", "_") or "Process"
         doc = '''<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions
@@ -61,7 +65,9 @@ class CamundaBackend(BackendPlugin):
         return doc
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against Camunda-specific rules and constraints."""
         return CamundaValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the Camunda templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

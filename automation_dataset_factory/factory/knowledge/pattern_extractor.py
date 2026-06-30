@@ -130,6 +130,18 @@ PATTERN_DEFINITIONS = {
 
 @dataclass
 class AutomationPattern:
+    """Represents a detected automation pattern within a workflow.
+
+    Attributes:
+        name: Unique name for this pattern instance
+        pattern_type: Type of the pattern (e.g. retry, approval, fan_out)
+        confidence: Detection confidence score between 0 and 1
+        nodes: List of node IDs involved in this pattern
+        edges: List of edge IDs involved in this pattern
+        description: Human-readable description of the pattern
+        source_file: Source file where the pattern was detected
+        code: Code snippet related to the pattern
+    """
     name: str = ""
     pattern_type: str = ""
     confidence: float = 0.0
@@ -142,16 +154,43 @@ class AutomationPattern:
 
 @dataclass
 class PatternGraph:
+    """Holds the set of automation patterns detected in a workflow along with their types.
+
+    Attributes:
+        patterns: List of detected automation patterns
+        workflow: The workflow the patterns were extracted from
+        pattern_types: Set of unique pattern type names
+    """
     patterns: List[AutomationPattern] = field(default_factory=list)
     workflow: Optional[Workflow] = None
     pattern_types: Set[str] = field(default_factory=set)
 
 
 class PatternExtractor:
+    """Extracts automation patterns from workflow definitions and source code.
+
+    Detects patterns such as retry, circuit breaker, saga, approval, polling,
+    webhook, fan-out/fan-in, queue, parallel, sequential, conditional, timeout,
+    rollback, rate limiting, caching, checkpoint, and worker pool.
+    Generates SFT records for pattern explanation and security review tasks.
+    """
+
     def __init__(self):
+        """Initialize the pattern extractor with a reasoning engine."""
         self.reasoning = ReasoningEngine()
 
     def extract_from_workflow(self, workflow: Workflow) -> Iterator[AutomationPattern]:
+        """Extract automation patterns from a workflow's node configurations.
+
+        Inspects each node for retry, approval, compensation, parallel, loop,
+        timeout, and condition configurations.
+
+        Args:
+            workflow: The workflow to analyze
+
+        Yields:
+            AutomationPattern instances for each detected pattern
+        """
         for nid, node in workflow.nodes.items():
             if node.retry:
                 yield AutomationPattern(
@@ -211,6 +250,15 @@ class PatternExtractor:
                 )
 
     def extract_from_code(self, content: str, source_file: str = "") -> Iterator[AutomationPattern]:
+        """Extract patterns from source code by matching pattern detection keywords.
+
+        Args:
+            content: Source code content to scan
+            source_file: Source file path for reference
+
+        Yields:
+            AutomationPattern instances for each keyword match found
+        """
         for pattern_name, pattern_def in PATTERN_DEFINITIONS.items():
             for keyword in pattern_def["detection"]:
                 if re.search(keyword, content, re.IGNORECASE):
@@ -225,6 +273,18 @@ class PatternExtractor:
                     break
 
     def extract_from_repository(self, files: List[str], repo_path: str, workflow: Optional[Workflow] = None) -> Iterator[AutomationPattern]:
+        """Extract patterns from repository files and an optional workflow.
+
+        Deduplicates patterns by their type and name.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+            workflow: Optional workflow to extract patterns from
+
+        Yields:
+            Unique AutomationPattern instances from all sources
+        """
         seen: Set[str] = set()
 
         if workflow:
@@ -249,6 +309,14 @@ class PatternExtractor:
                     yield pattern
 
     def detect_pattern_graph(self, workflow: Workflow) -> PatternGraph:
+        """Detect all patterns in a workflow and return them as a PatternGraph.
+
+        Args:
+            workflow: The workflow to analyze
+
+        Returns:
+            A PatternGraph containing all detected patterns and their types
+        """
         result = PatternGraph(workflow=workflow)
         patterns = list(self.extract_from_workflow(workflow))
         result.patterns = patterns
@@ -256,6 +324,18 @@ class PatternExtractor:
         return result
 
     def generate_sft_records(self, patterns: List[AutomationPattern], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from detected automation patterns.
+
+        Produces records for pattern explanation and security review tasks.
+        Deduplicates records by output content.
+
+        Args:
+            patterns: List of automation patterns to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each pattern and task type
+        """
         seen_outputs: Set[str] = set()
 
         for pattern in patterns:
@@ -282,6 +362,18 @@ class PatternExtractor:
             )
 
     def generate_workflow_pattern_records(self, workflow: Workflow, technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records for all patterns in a workflow.
+
+        Also produces a pattern composition analysis record if multiple
+        pattern types are detected.
+
+        Args:
+            workflow: The workflow to analyze
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for patterns and optional composition analysis
+        """
         patterns = list(self.extract_from_workflow(workflow))
         yield from self.generate_sft_records(patterns, technology)
 

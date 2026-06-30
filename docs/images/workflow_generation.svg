@@ -1,0 +1,252 @@
+<!--
+Mermaid Source (workflow_generation.md):
+==========================================
+flowchart LR
+    subgraph Config["Synthesis Configuration"]
+        SC[SynthesisConfig]
+        Ontology[OntologyLoader]
+    end
+
+    subgraph Strategies["Generation Strategies"]
+        direction TB
+        Balanced["Balanced\ntemplate + mutation + planning\n1/3 each"]
+        TemplateOnly["Template Only\n100% template instantiation"]
+        MutationOnly["Mutation Only\n100% mutation from templates"]
+        PlanningOnly["Planning Only\n100% ontology-driven planning"]
+    end
+
+    subgraph Components["Core Components"]
+        direction TB
+        Planner[WorkflowPlanner]
+        TEngine[TemplateEngine]
+        MEngine[MutationEngine]
+        ValidatorWF[WorkflowValidator]
+    end
+
+    subgraph Pipeline["Generation Loop"]
+        direction LR
+        A["1. build_strategy_sequence()"]
+        B["2. _generate_single()"]
+        C["3. validator.validate()"]
+        D{"valid?"}
+        E["4. _attempt_repair()"]
+        F{"repaired?"}
+        G{"deduplicate?\n_seen_signatures"}
+        H["5. yield Workflow"]
+        X["❌ discard"]
+    end
+
+    subgraph Stats["Statistics"]
+        ST[Stats dict\nby_domain / by_difficulty / by_dataset_type\nvalidation_stats / generation_time]
+    end
+
+    Config --> Strategies
+    Ontology --> Planner
+    Strategies --> A
+    A --> B
+    B --> C
+    C --> D
+    D -- Yes --> G
+    D -- No --> E
+    E --> F
+    F -- Yes --> C
+    F -- No --> X
+    G -- New --> H
+    G -- Duplicate --> X
+    H --> ST
+    Planner --> B
+    TEngine --> B
+    MEngine --> B
+    Components --> C
+    Components --> E
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C62828"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="750" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">V12 Workflow Generation Pipeline</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">SynthesisEngine orchestrates four generation strategies with validation, repair, and deduplication</text>
+
+  <!-- ============================================ -->
+  <!-- SYNTHESIS CONFIGURATION -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="300" height="100" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="180" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565C0">Synthesis Configuration</text>
+
+  <rect x="45" y="95" width="120" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="105" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">SynthesisConfig</text>
+  <text x="105" y="130" text-anchor="middle" font-size="9" fill="#555">config</text>
+
+  <rect x="175" y="95" width="140" height="48" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="245" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">OntologyLoader</text>
+  <text x="245" y="130" text-anchor="middle" font-size="9" fill="#555">YAML ontology</text>
+
+  <!-- ============================================ -->
+  <!-- GENERATION STRATEGIES -->
+  <!-- ============================================ -->
+  <rect x="355" y="60" width="610" height="200" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="660" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#6A1B9A">Generation Strategies</text>
+
+  <rect x="370" y="95" width="280" height="70" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="510" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Balanced</text>
+  <text x="510" y="131" text-anchor="middle" font-size="10" fill="#555">template + mutation + planning</text>
+  <text x="510" y="147" text-anchor="middle" font-size="10" fill="#888">1/3 each</text>
+
+  <rect x="370" y="175" width="130" height="70" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="435" y="195" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Template Only</text>
+  <text x="435" y="211" text-anchor="middle" font-size="10" fill="#555">100% template</text>
+  <text x="435" y="227" text-anchor="middle" font-size="10" fill="#555">instantiation</text>
+
+  <rect x="510" y="175" width="145" height="70" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="582" y="195" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Mutation Only</text>
+  <text x="582" y="211" text-anchor="middle" font-size="10" fill="#555">100% mutation</text>
+  <text x="582" y="227" text-anchor="middle" font-size="10" fill="#555">from templates</text>
+
+  <rect x="665" y="175" width="145" height="70" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="737" y="195" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Planning Only</text>
+  <text x="737" y="211" text-anchor="middle" font-size="10" fill="#555">100% ontology</text>
+  <text x="737" y="227" text-anchor="middle" font-size="10" fill="#555">driven planning</text>
+
+  <!-- Config -> Strategies arrow -->
+  <line x1="300" y1="110" x2="350" y2="110" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- CORE COMPONENTS -->
+  <!-- ============================================ -->
+  <rect x="30" y="175" width="300" height="170" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="180" y="197" text-anchor="middle" font-size="13" font-weight="bold" fill="#00838F">Core Components</text>
+
+  <rect x="45" y="212" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="234" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">WorkflowPlanner</text>
+
+  <rect x="45" y="252" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="274" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">TemplateEngine</text>
+
+  <rect x="45" y="292" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="314" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">MutationEngine</text>
+
+  <!-- Ontology -> Planner arrow -->
+  <line x1="245" y1="143" x2="180" y2="172" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- GENERATION LOOP -->
+  <!-- ============================================ -->
+  <rect x="30" y="360" width="780" height="200" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="420" y="382" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">Generation Loop</text>
+
+  <!-- Step boxes in a horizontal flow -->
+  <rect x="45" y="400" width="105" height="55" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="97" y="420" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">1. build_strategy</text>
+  <text x="97" y="435" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">_sequence()</text>
+
+  <line x1="150" y1="427" x2="165" y2="427" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="170" y="400" width="105" height="55" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="222" y="420" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">2. _generate</text>
+  <text x="222" y="435" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">_single()</text>
+
+  <line x1="275" y1="427" x2="290" y2="427" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="295" y="400" width="105" height="55" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="347" y="420" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">3. validator</text>
+  <text x="347" y="435" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">.validate()</text>
+
+  <line x1="400" y1="427" x2="415" y2="427" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Diamond: valid? -->
+  <polygon points="480,400 525,427 480,455 435,427" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="480" y="430" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">valid?</text>
+
+  <!-- Yes arrow to dedup -->
+  <line x1="525" y1="427" x2="545" y2="427" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="535" y="420" font-size="9" fill="#2E7D32">Yes</text>
+
+  <!-- No arrow down to repair -->
+  <line x1="480" y1="455" x2="480" y2="482" stroke="#C62828" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <text x="490" y="472" font-size="9" fill="#C62828">No</text>
+
+  <!-- Repair step -->
+  <rect x="420" y="488" width="120" height="55" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="480" y="508" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">4. _attempt</text>
+  <text x="480" y="523" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">_repair()</text>
+
+  <!-- Diamond: repaired? -->
+  <polygon points="480,568 525,595 480,623 435,595" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="480" y="598" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">repaired?</text>
+
+  <!-- No -> discard -->
+  <line x1="435" y1="595" x2="395" y2="595" stroke="#C62828" stroke-width="1.5"/>
+  <line x1="395" y1="595" x2="370" y2="595" stroke="#C62828" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <text x="410" y="588" font-size="9" fill="#C62828">No</text>
+
+  <!-- Discard -->
+  <rect x="295" y="580" width="65" height="36" rx="18" fill="#FFEBEE" stroke="#EF5350" stroke-width="1.5"/>
+  <text x="327" y="603" text-anchor="middle" font-size="11" font-weight="bold" fill="#C62828">discard</text>
+
+  <!-- Yes arrow back to validate -->
+  <line x1="525" y1="595" x2="560" y2="595" stroke="#2E7D32" stroke-width="1.5"/>
+  <line x1="560" y1="595" x2="560" y2="427" stroke="#2E7D32" stroke-width="1.5"/>
+  <line x1="560" y1="427" x2="525" y2="427" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="570" y="515" font-size="9" fill="#2E7D32">Yes</text>
+
+  <!-- Diamond: deduplicate? -->
+  <polygon points="610,400 655,427 610,455 565,427" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="610" y="425" text-anchor="middle" font-size="8" font-weight="bold" fill="#E65100">dedup?</text>
+  <text x="610" y="440" text-anchor="middle" font-size="8" fill="#E65100">_seen</text>
+
+  <!-- New arrow to yield -->
+  <line x1="655" y1="427" x2="680" y2="427" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="668" y="420" font-size="9" fill="#2E7D32">New</text>
+
+  <!-- Duplicate arrow to discard -->
+  <line x1="610" y1="455" x2="610" y2="590" stroke="#C62828" stroke-width="1.5"/>
+  <line x1="610" y1="590" x2="370" y2="595" stroke="#C62828" stroke-width="1.5"/>
+  <line x1="370" y1="595" x2="368" y2="595" stroke="#C62828" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+  <text x="620" y="525" font-size="9" fill="#C62828">Duplicate</text>
+
+  <!-- Yield Workflow -->
+  <rect x="688" y="400" width="105" height="55" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="2" filter="url(#shadow)"/>
+  <text x="740" y="420" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">5. yield</text>
+  <text x="740" y="435" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">Workflow</text>
+
+  <!-- Arrow from generator yield to stats -->
+  <line x1="793" y1="427" x2="820" y2="427" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- STATISTICS -->
+  <!-- ============================================ -->
+  <rect x="828" y="360" width="140" height="200" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="898" y="382" text-anchor="middle" font-size="13" font-weight="bold" fill="#2E7D32">Statistics</text>
+
+  <rect x="838" y="400" width="120" height="140" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1" filter="url(#shadow)"/>
+  <text x="898" y="420" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">Stats dict</text>
+  <text x="898" y="438" text-anchor="middle" font-size="8" fill="#555">by_domain</text>
+  <text x="898" y="453" text-anchor="middle" font-size="8" fill="#555">by_difficulty</text>
+  <text x="898" y="468" text-anchor="middle" font-size="8" fill="#555">by_dataset_type</text>
+  <line x1="848" y1="476" x2="948" y2="476" stroke="#ddd" stroke-width="1"/>
+  <text x="898" y="493" text-anchor="middle" font-size="8" fill="#555">validation_stats</text>
+  <text x="898" y="508" text-anchor="middle" font-size="8" fill="#555">generation_time</text>
+
+  <!-- Core Components -> Validation/Repair arrows -->
+  <path d="M 180 345 L 180 360 L 320 360 L 340 420" fill="none" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <!-- Strategies -> step 1 arrow -->
+  <line x1="370" y1="260" x2="97" y2="395" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Planner/TEngine/MEngine -> _generate_single arrows -->
+  <path d="M 200 287 L 200 360 L 222 395" fill="none" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+</svg>

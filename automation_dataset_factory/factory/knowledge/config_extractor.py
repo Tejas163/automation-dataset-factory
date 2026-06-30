@@ -12,6 +12,17 @@ from .reasoning import ReasoningEngine, apply_reasoning_to_record
 
 @dataclass
 class ConfigArtifact:
+    """Represents a configuration file artifact extracted from a repository.
+
+    Attributes:
+        config_type: Type of configuration (e.g. compose, helm, terraform)
+        file_path: Relative path of the configuration file
+        raw_content: Raw text content of the file
+        parsed_structure: Parsed structural metadata of the configuration
+        workflow: Optional workflow derived from the configuration
+        technology: Technology label for the configuration
+        confidence: Confidence score for the configuration detection
+    """
     config_type: str = ""
     file_path: str = ""
     raw_content: str = ""
@@ -40,10 +51,31 @@ CONFIG_BACKENDS = {
 
 
 class ConfigExtractor:
+    """Extracts configuration artifacts from repository files.
+
+    Detects various configuration formats including Docker Compose, Helm,
+    Kubernetes, GitHub Actions, Terraform, CloudSlang, Docker, Jenkins,
+    Camunda, Temporal, LangGraph, and UiPath. Generates SFT records for
+    description, planning, IR conversion, translation, repair, optimization,
+    and security review tasks.
+    """
+
     def __init__(self):
+        """Initialize the config extractor with a reasoning engine."""
         self.reasoning = ReasoningEngine()
 
     def extract_from_repository(self, files: List[str], repo_path: str) -> Iterator[ConfigArtifact]:
+        """Extract configuration artifacts from repository files.
+
+        Detects config types by file name patterns and parses their structure.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+
+        Yields:
+            ConfigArtifact instances for each detected configuration file
+        """
         seen: Set[str] = set()
 
         for fp in files:
@@ -77,6 +109,19 @@ class ConfigExtractor:
             )
 
     def generate_sft_records(self, configs: List[ConfigArtifact], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from configuration artifacts.
+
+        Produces records for config_nl_description, config_to_planning,
+        config_to_ir, config_backend_translation, config_repair,
+        config_optimization, and config_security_review tasks.
+
+        Args:
+            configs: List of configuration artifacts to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each config and task type
+        """
         seen_outs: Set[str] = set()
         for config in configs:
             trace = self.reasoning.generate_config_reasoning(config.config_type, config.parsed_structure)

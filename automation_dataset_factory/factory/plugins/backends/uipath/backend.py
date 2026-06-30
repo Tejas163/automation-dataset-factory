@@ -8,11 +8,15 @@ from .validator import UiPathValidator
 
 
 class UiPathBackend(BackendPlugin):
+    """Backend plugin for generating UiPath XAML workflows."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'uipath'."""
         return "uipath"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates a UiPath XAML workflow string from the given workflow model."""
         wf_name = workflow.metadata.name.replace(" ", "_") or "Main"
         lines = [
             '<Activity mc:Ignorable="sap sap2010" x:Class="' + wf_name + '"',
@@ -68,7 +72,9 @@ class UiPathBackend(BackendPlugin):
         }, indent=2)
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against UiPath-specific rules and constraints."""
         return UiPathValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the UiPath templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

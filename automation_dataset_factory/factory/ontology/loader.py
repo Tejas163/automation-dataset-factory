@@ -7,6 +7,11 @@ from typing import Any, Dict, List, Optional
 
 @dataclass
 class OntologyEntry:
+    """A single action entry in the domain ontology.
+
+    Describes an automation action including its parameters,
+    prerequisites, effects, error conditions, and permissions.
+    """
     action: str
     domain: str
     category: str
@@ -23,39 +28,73 @@ class OntologyEntry:
 
 
 class DomainOntology:
+    """A collection of ontology entries for a specific domain.
+
+    Provides lookup, random sampling, and action listing for a
+    single operational domain such as cloud computing or networking.
+    """
+
     def __init__(self, name: str, entries: Dict[str, OntologyEntry]):
+        """Initialize the domain ontology.
+
+        Args:
+            name: Domain name identifier.
+            entries: Mapping of action names to OntologyEntry objects.
+        """
         self.name = name
         self.entries = entries
 
     def get_random_entry(self) -> Optional[OntologyEntry]:
+        """Return a random ontology entry from this domain, or None if empty."""
         if not self.entries:
             return None
         return random.choice(list(self.entries.values()))
 
     def get_entry(self, action: str) -> Optional[OntologyEntry]:
+        """Look up an ontology entry by action name. Returns None if not found."""
         return self.entries.get(action)
 
     def get_actions(self) -> List[str]:
+        """Return the list of all action names in this domain."""
         return list(self.entries.keys())
 
     def sample_entries(self, count: int) -> List[OntologyEntry]:
+        """Return a random sample of up to `count` entries from this domain."""
         if count >= len(self.entries):
             return list(self.entries.values())
         return random.sample(list(self.entries.values()), count)
 
 
 class OntologyLoader:
+    """Loads and manages domain ontologies from YAML files and built-in defaults."""
     def __init__(self, ontology_dirs: Optional[List[Path]] = None):
+        """Initialize the ontology loader.
+
+        Args:
+            ontology_dirs: Optional list of directories to scan for ontology files.
+        """
         self.ontology_dirs = ontology_dirs or []
         self.domains: Dict[str, DomainOntology] = {}
         self._action_map: Dict[str, str] = {}
 
     def load_file(self, path: Path) -> Dict[str, DomainOntology]:
+        """Load a single YAML ontology file and return parsed domains.
+
+        Args:
+            path: Path to the YAML file.
+
+        Returns:
+            Dictionary of domain names to DomainOntology objects.
+        """
         with open(path, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
         return self._parse_ontology(data, path.stem)
 
     def load_directory(self, directory: Path):
+        """Load all YAML ontology files from a directory.
+
+        Merges loaded entries into existing domains.
+        """
         for f in sorted(list(directory.glob("*.yaml")) + list(directory.glob("*.yml"))):
             try:
                 result = self.load_file(f)
@@ -199,6 +238,15 @@ class OntologyLoader:
         return self.domains
 
     def _parse_ontology(self, data: dict, source_name: str) -> Dict[str, DomainOntology]:
+        """Parse raw YAML data into DomainOntology objects.
+
+        Args:
+            data: Raw parsed YAML dictionary.
+            source_name: Name of the source file (used as fallback domain name).
+
+        Returns:
+            Dictionary of domain names to DomainOntology objects.
+        """
         domains = {}
         if not data:
             return domains
@@ -247,18 +295,23 @@ class OntologyLoader:
         return domains
 
     def get_domain(self, name: str):
+        """Retrieve a DomainOntology by name, or None if not found."""
         return self.domains.get(name)
 
     def get_domain_for_action(self, action: str) -> Optional[str]:
+        """Return the domain name that contains a given action, or None."""
         return self._action_map.get(action)
 
     def get_all_domains(self) -> List[str]:
+        """Return the list of all loaded domain names."""
         return list(self.domains.keys())
 
     def get_all_actions(self) -> List[str]:
+        """Return the list of all action names across all domains."""
         return list(self._action_map.keys())
 
     def search(self, query: str) -> List[OntologyEntry]:
+        """Search for ontology entries matching the query in action name, description, or domain."""
         query = query.lower()
         results = []
         for domain in self.domains.values():
@@ -268,16 +321,19 @@ class OntologyLoader:
         return results
 
     def get_actions_by_domain(self, domain: str) -> List[str]:
+        """Get all action names for a specific domain."""
         d = self.get_domain(domain)
         return d.get_actions() if d else []
 
     def random_action(self) -> Optional[OntologyEntry]:
+        """Return a random ontology entry from a random domain, or None if empty."""
         if not self.domains:
             return None
         domain = random.choice(list(self.domains.values()))
         return domain.get_random_entry()
 
     def random_actions(self, count: int) -> List[OntologyEntry]:
+        """Return a random sample of actions across all domains."""
         all_actions = self.get_all_actions()
         if not all_actions:
             return []

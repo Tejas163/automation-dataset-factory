@@ -1,3 +1,10 @@
+"""Public API for the trainer package.
+
+Provides all core training, evaluation, benchmark, inference, checkpointing,
+merging, quantization, GGUF conversion, model card generation, export,
+and hardware configuration classes.
+"""
+
 from .orchestrator import TrainingOrchestrator, OrchestratorConfig, OrchestratorProgress
 from .unsloth_trainer import UnslothTrainer, UnslothTrainerConfig, TrainerProgress, SUPPORTED_MODEL_TYPES
 from .curriculum_runner import CurriculumRunner, CurriculumRunnerConfig, StageResult, CurriculumSummary

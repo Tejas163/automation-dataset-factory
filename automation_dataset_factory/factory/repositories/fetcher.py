@@ -12,6 +12,14 @@ from urllib.parse import urlparse
 
 
 class RepoSource(Enum):
+    """Source type for repository fetching.
+
+    Attributes:
+        GIT: Remote git repository.
+        LOCAL: Local filesystem directory.
+        ZIP: Local ZIP archive.
+        LIST: List of repository URLs.
+    """
     GIT = "git"
     LOCAL = "local"
     ZIP = "zip"
@@ -20,6 +28,19 @@ class RepoSource(Enum):
 
 @dataclass
 class RepoInfo:
+    """Information about a fetched repository.
+
+    Attributes:
+        url: Original URL or path of the repository.
+        source: Source type of the repository.
+        branch: Git branch that was checked out.
+        local_path: Local filesystem path.
+        size_bytes: Size of the repository in bytes.
+        license: Repository license identifier.
+        stars: GitHub star count.
+        hash: Content hash of the repository.
+        name: Short name identifier for the repository.
+    """
     url: str
     source: RepoSource = RepoSource.GIT
     branch: str = ""
@@ -33,6 +54,14 @@ class RepoInfo:
 
 @dataclass
 class FetchResult:
+    """Result of a repository fetch operation.
+
+    Attributes:
+        repo_path: Local path to the fetched repository.
+        repo_info: Information about the fetched repository.
+        success: Whether the fetch was successful.
+        error: Error message if the fetch failed.
+    """
     repo_path: str
     repo_info: RepoInfo
     success: bool
@@ -47,6 +76,22 @@ class RepositoryFetcher:
                  exclude_licenses: Optional[List[str]] = None,
                  on_progress: Optional[Callable] = None,
                  max_retries: int = 3, retry_delay: float = 5.0):
+        """Initialize the repository fetcher.
+
+        Creates the workspace directory and configures fetch behavior.
+
+        Args:
+            workspace_path: Directory for storing fetched repositories.
+            max_size_bytes: Maximum repository size in bytes.
+            shallow_depth: Git shallow clone depth.
+            sparse_checkout: Whether to enable sparse checkout.
+            branches: List of git branches to try.
+            licenses: List of allowed licenses.
+            exclude_licenses: List of licenses to exclude.
+            on_progress: Optional progress callback function.
+            max_retries: Maximum fetch retry attempts.
+            retry_delay: Delay in seconds between retries.
+        """
         self.workspace_path = os.path.abspath(workspace_path)
         self.max_size_bytes = max_size_bytes
         self.shallow_depth = shallow_depth
@@ -63,6 +108,19 @@ class RepositoryFetcher:
 
     def fetch(self, url: str, source: RepoSource = RepoSource.GIT,
               branch: str = "", repo_hash: str = "") -> Optional[FetchResult]:
+        """Fetch a repository from the given source.
+
+        Retries on failure up to max_retries times with exponential backoff.
+
+        Args:
+            url: Repository URL or local path.
+            source: Source type (git, local, or zip).
+            branch: Specific git branch to check out.
+            repo_hash: Optional expected repository hash.
+
+        Returns:
+            FetchResult with repository path and info, or None on failure.
+        """
         for attempt in range(self.max_retries):
             try:
                 return self._fetch_impl(url, source, branch, repo_hash)
@@ -74,6 +132,16 @@ class RepositoryFetcher:
                                    success=False, error=str(e))
 
     def fetch_list(self, list_path: str) -> List[FetchResult]:
+        """Fetch all repositories listed in a file.
+
+        Loads URLs from the given file and fetches each one.
+
+        Args:
+            list_path: Path to a file with repository URLs, one per line.
+
+        Returns:
+            List of FetchResult objects for each repository.
+        """
         results = []
         urls = self._load_repo_list(list_path)
         for url in urls:
@@ -188,6 +256,17 @@ class RepositoryFetcher:
         return urls
 
     def check_size(self, url: str) -> int:
+        """Check the size of a repository or archive.
+
+        For remote git URLs, attempts a lightweight check. For local paths,
+        calculates actual size.
+
+        Args:
+            url: Repository URL, local path, or archive path.
+
+        Returns:
+            Size in bytes, 0 for remote if check succeeds, -1 on failure.
+        """
         if url.startswith("http") or url.startswith("git@"):
             cmd = f"git ls-remote {url} 2>nul"
             ret = os.system(cmd)

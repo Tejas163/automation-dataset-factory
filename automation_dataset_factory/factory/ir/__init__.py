@@ -1,3 +1,9 @@
+"""Intermediate Representation (IR) module for workflow graph models.
+
+Provides data models, schema validation, and visitor patterns for the
+workflow intermediate representation used throughout the factory.
+"""
+
 from .models import (
     Workflow, Node, Edge, Parameter, Condition, Position,
     RetryConfig, TimeoutConfig, LoopConfig, CompensationConfig,

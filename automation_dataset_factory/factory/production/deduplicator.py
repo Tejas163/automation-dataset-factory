@@ -14,11 +14,13 @@ class Deduplicator:
     def _signature(self, record: SFTRecord) -> str:
         parts = []
         if self.use_instruction:
-            parts.append(record.instruction[:200] if record.instruction else "")
+            parts.append(record.instruction or "")
         if self.use_content:
-            parts.append(record.output[:200] if record.output else "")
+            parts.append(record.output or "")
+        parts.append(record.input or "")
         parts.append(record.task or "")
         parts.append(record.domain or "")
+        parts.append(record.metadata.workflow_id or "")
         raw = "|".join(parts)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 

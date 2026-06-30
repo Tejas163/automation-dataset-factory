@@ -29,6 +29,21 @@ from .config import CorpusConfig
 
 @dataclass
 class CorpusProgress:
+    """Tracks progress metrics during corpus pipeline execution.
+
+    Attributes:
+        repos_processed: Number of repositories successfully processed.
+        repos_failed: Number of repositories that failed processing.
+        repos_skipped: Number of repositories skipped.
+        workflows_found: Total workflows discovered across all repos.
+        records_generated: Total SFT records generated.
+        records_written: Total records written to output.
+        records_quality_rejected: Records that failed quality scoring.
+        records_deduped: Records removed by deduplication.
+        start_time: Unix timestamp when processing started.
+        elapsed: Total elapsed time in seconds.
+        records_per_second: Throughput rate of records written.
+    """
     repos_processed: int = 0
     repos_failed: int = 0
     repos_skipped: int = 0
@@ -44,6 +59,16 @@ class CorpusProgress:
 
 class CorpusPipeline:
     def __init__(self, config: CorpusConfig):
+        """Initialize the corpus pipeline with configuration.
+
+        Sets up all components including disk management, repository fetching,
+        scanning, technology detection, extraction, instruction generation,
+        quality scoring, curriculum assignment, streaming output, cleanup,
+        disk monitoring, checkpointing, and knowledge extraction.
+
+        Args:
+            config: Configuration object for corpus processing.
+        """
         self.config = config
         self.progress = CorpusProgress()
 
@@ -107,10 +132,33 @@ class CorpusPipeline:
         )
 
     def run_from_list(self, list_path: str) -> CorpusProgress:
+        """Run the pipeline using a file containing repository URLs.
+
+        Loads the list of repository URLs from a file and processes them.
+
+        Args:
+            list_path: Path to a file with one repository URL per line.
+
+        Returns:
+            CorpusProgress with final processing statistics.
+        """
         urls = self._load_repo_list(list_path)
         return self.run(urls)
 
     def run(self, repo_sources: List[str]) -> CorpusProgress:
+        """Execute the corpus pipeline on the given repository sources.
+
+        Processes each repository URL through the full pipeline: fetching,
+        scanning, technology detection, workflow extraction, instruction
+        generation, quality scoring, deduplication, and writing. Supports
+        checkpointing and disk monitoring throughout.
+
+        Args:
+            repo_sources: List of repository URLs to process.
+
+        Returns:
+            CorpusProgress with final processing statistics.
+        """
         self.progress.start_time = time.time()
         self.monitor.start()
 
@@ -256,6 +304,17 @@ class CorpusPipeline:
         return record
 
     def resume(self, repo_sources: List[str]) -> CorpusProgress:
+        """Resume pipeline execution from a saved checkpoint.
+
+        Loads the checkpoint state and processes only repositories that
+        were not previously completed or failed.
+
+        Args:
+            repo_sources: Full list of repository URLs to process.
+
+        Returns:
+            CorpusProgress with updated processing statistics.
+        """
         state = self.checkpointer.load()
         if state:
             unprocessed = [u for u in repo_sources if u not in state.processed_urls]
@@ -294,6 +353,19 @@ class CorpusPipeline:
 
     def generate_records_from_repo(self, url: str,
                                     source: RepoSource = RepoSource.GIT) -> Iterator[SFTRecord]:
+        """Generate SFT records from a single repository.
+
+        Fetches, scans, detects technologies, extracts workflows, and
+        yields quality-scored and curriculum-assigned SFT records for
+        the given repository.
+
+        Args:
+            url: Repository URL or path.
+            source: Source type (git, local, zip).
+
+        Yields:
+            SFTRecord instances for each valid workflow found.
+        """
         result = self.fetcher.fetch(url, source=source)
         if not result or not result.success:
             return

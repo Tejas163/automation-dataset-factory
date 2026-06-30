@@ -6,6 +6,22 @@ from typing import Dict, List, Optional, Set
 
 
 class FileCategory(Enum):
+    """Categorizes files found during repository scanning.
+
+    Attributes:
+        WORKFLOW: Automation workflow files.
+        CONFIG: Configuration files.
+        DOCUMENTATION: Documentation files.
+        TEMPLATE: Template files.
+        LIBRARY: Library or dependency files.
+        TEST: Test files.
+        CI_PIPELINE: CI/CD pipeline definitions.
+        INFRASTRUCTURE: Infrastructure definition files.
+        EXAMPLE: Example files.
+        SCRIPT: Script files.
+        DATA: Data files.
+        OTHER: Uncategorized files.
+    """
     WORKFLOW = "workflow"
     CONFIG = "config"
     DOCUMENTATION = "documentation"
@@ -22,6 +38,22 @@ class FileCategory(Enum):
 
 @dataclass
 class ScanResult:
+    """Result of a repository scan operation.
+
+    Attributes:
+        files: Dictionary mapping file categories to lists of file paths.
+        all_files: Flat list of all discovered file paths.
+        repo_path: Absolute path to the scanned repository.
+        total_files: Total count of files found.
+        total_size_bytes: Total size of all files in bytes.
+        languages: Mapping of file extensions to file counts.
+        has_readme: Whether a README file was found.
+        has_license: Whether a license file was found.
+        has_docs: Whether documentation files were found.
+        has_examples: Whether example files were found.
+        has_tests: Whether test files were found.
+        is_toy: Whether the repository is too small to be useful.
+    """
     files: Dict[str, List[str]] = field(default_factory=dict)
     all_files: List[str] = field(default_factory=list)
     repo_path: str = ""
@@ -39,6 +71,12 @@ class ScanResult:
 class RepositoryScanner:
     def __init__(self, exclude_patterns: Optional[List[str]] = None,
                  max_file_size_mb: int = 10):
+        """Initialize the repository scanner.
+
+        Args:
+            exclude_patterns: Glob patterns for files/directories to exclude.
+            max_file_size_mb: Maximum file size in MB to include.
+        """
         self.exclude_patterns = exclude_patterns or [
             ".git/", "__pycache__/", "node_modules/", ".venv/", "venv/",
             ".tox/", ".eggs/", "*.pyc", "*.pyo", "*.so", "*.dll", "*.dylib",
@@ -50,6 +88,18 @@ class RepositoryScanner:
         self.max_file_size_bytes = max_file_size_mb * 1024 * 1024
 
     def scan(self, repo_path: str) -> ScanResult:
+        """Scan a repository directory and categorize its files.
+
+        Walks the repository tree, excluding filtered files, and classifies
+        each file into a FileCategory. Computes aggregate statistics about
+        the repository contents.
+
+        Args:
+            repo_path: Absolute path to the repository to scan.
+
+        Returns:
+            ScanResult with categorized files and repository statistics.
+        """
         result = ScanResult(repo_path=repo_path)
         result.files = {cat.value: [] for cat in FileCategory}
 

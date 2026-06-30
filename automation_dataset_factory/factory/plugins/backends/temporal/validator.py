@@ -4,7 +4,10 @@ from .....factory.validators.base import ValidationResult, ValidationLevel
 
 
 class TemporalValidator:
+    """Validator for Temporal-specific workflow rules and constraints."""
+
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Runs Temporal-specific validation checks on the given workflow."""
         results = []
         for nid, node in workflow.nodes.items():
             if node.retry:

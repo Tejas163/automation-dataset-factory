@@ -94,6 +94,26 @@ ERROR_PATTERNS = [
 
 @dataclass
 class APIDefinition:
+    """Represents a detected API definition extracted from source code.
+
+    Attributes:
+        name: Name or identifier of the API
+        url: URL endpoint of the API
+        method: HTTP method (GET, POST, PUT, DELETE, etc.)
+        parameters: Dictionary of parameter names to their metadata
+        return_type: Expected return type of the API call
+        authentication: List of authentication mechanisms detected
+        retry_strategy: Configuration for retry behavior
+        pagination: Configuration for pagination behavior
+        error_handling: List of error handling mechanisms detected
+        sdk: SDK library name if detected
+        description: Human-readable description of the API
+        source_file: Source file where the API was found
+        line_number: Line number in the source file
+        example_usage: Example usage code snippet
+        request_body_schema: Schema of the request body
+        response_schema: Schema of the response
+    """
     name: str = ""
     url: str = ""
     method: str = "GET"
@@ -114,6 +134,16 @@ class APIDefinition:
 
 @dataclass
 class APIMethod:
+    """Represents a single method detected from an SDK usage.
+
+    Attributes:
+        name: Method name (e.g. "client.list_objects")
+        signature: Full method call signature
+        parameters: List of parameter dictionaries
+        return_type: Expected return type
+        description: Human-readable description
+        exceptions: List of exceptions the method may raise
+    """
     name: str
     signature: str
     parameters: List[Dict[str, Any]]
@@ -124,6 +154,15 @@ class APIMethod:
 
 @dataclass
 class SDKUsage:
+    """Represents usage of a specific SDK detected in source code.
+
+    Attributes:
+        sdk_name: Name of the SDK library
+        service: Canonical service name
+        methods: List of detected API methods
+        version: SDK version string
+        authentication: Mapping of auth parameter names to auth types
+    """
     sdk_name: str
     service: str
     methods: List[APIMethod] = field(default_factory=list)
@@ -132,12 +171,37 @@ class SDKUsage:
 
 
 class APIExtractor:
+    """Extracts API definitions, SDK usage, and related metadata from source code.
+
+    Uses regex patterns to discover REST endpoints, SDK calls, decorator routes,
+    authentication schemes, retry strategies, pagination, and error handling patterns.
+    Generates SFT records for explain, code generation, repair, parameter selection,
+    and documentation tasks.
+    """
+
     def __init__(self, max_apis: int = 50):
+        """Initialize the API extractor.
+
+        Args:
+            max_apis: Maximum number of API definitions to extract
+        """
         self.max_apis = max_apis
         self.linker = EntityLinker()
         self.reasoning = ReasoningEngine()
 
     def extract_from_files(self, files: List[str], repo_path: str) -> Iterator[APIDefinition]:
+        """Extract API definitions from a list of source files.
+
+        Scans code files for URL patterns, HTTP calls, SDK calls,
+        decorator routes, and cloud SDK calls.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository for relative path resolution
+
+        Yields:
+            APIDefinition instances for each detected API
+        """
         count = 0
         code_files = [f for f in files if f.endswith((".py", ".js", ".ts", ".java", ".go", ".sh", ".yaml", ".yml", ".json", ".tf", ".hcl"))]
         for fp in code_files[:200]:
@@ -162,6 +226,18 @@ class APIExtractor:
                         count += 1
 
     def extract_sdk_usage(self, content: str, file_path: str) -> Iterator[SDKUsage]:
+        """Extract SDK usage patterns from file content.
+
+        Detects known SDK libraries and their method invocations,
+        including authentication parameters.
+
+        Args:
+            content: File content to scan
+            file_path: Path of the source file (for reference)
+
+        Yields:
+            SDKUsage instances for each detected SDK
+        """
         for sdk_name, service in SDK_PATTERNS.items():
             if sdk_name in content:
                 usage = SDKUsage(sdk_name=sdk_name, service=service)
@@ -184,6 +260,18 @@ class APIExtractor:
                     yield usage
 
     def generate_sft_records(self, apis: Iterator[APIDefinition], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from extracted API definitions.
+
+        Produces records for api_explain, api_generate_code, api_repair,
+        api_parameter_selection, and api_documentation tasks.
+
+        Args:
+            apis: Iterator of API definitions to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each API and task type
+        """
         for api in apis:
             trace = self.reasoning.generate_api_call_reasoning(api.name, api.method, api.parameters, api.description)
 
@@ -235,6 +323,17 @@ class APIExtractor:
             )
 
     def generate_comparison_records(self, apis: List[APIDefinition], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records comparing pairs of APIs.
+
+        Produces api_comparison records for up to 3 pairs of APIs.
+
+        Args:
+            apis: List of API definitions to compare
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each API comparison
+        """
         if len(apis) < 2:
             return
         for i in range(min(len(apis), 3)):
@@ -446,21 +545,53 @@ class APIExtractor:
         return "\n".join(lines)
 
     def extract_auth_patterns(self, content: str) -> Iterator[Dict[str, str]]:
+        """Extract authentication patterns from file content.
+
+        Args:
+            content: File content to scan
+
+        Yields:
+            Dictionaries with 'type' and 'pattern' keys for each auth pattern found
+        """
         for pattern, auth_type in AUTH_PATTERNS:
             if re.search(pattern, content, re.IGNORECASE):
                 yield {"type": auth_type, "pattern": pattern}
 
     def extract_retry_patterns(self, content: str) -> Iterator[Dict[str, Any]]:
+        """Extract retry strategy patterns from file content.
+
+        Args:
+            content: File content to scan
+
+        Yields:
+            Dictionaries with 'type' and 'pattern' keys for each retry pattern found
+        """
         for pattern, retry_type in RETRY_PATTERNS:
             if re.search(pattern, content, re.IGNORECASE):
                 yield {"type": retry_type, "pattern": pattern}
 
     def extract_pagination(self, content: str) -> Iterator[Dict[str, Any]]:
+        """Extract pagination patterns from file content.
+
+        Args:
+            content: File content to scan
+
+        Yields:
+            Dictionaries with 'type' and 'pattern' keys for each pagination pattern found
+        """
         for pattern, page_type in PAGINATION_PATTERNS:
             if re.search(pattern, content, re.IGNORECASE):
                 yield {"type": page_type, "pattern": pattern}
 
     def extract_error_handling(self, content: str) -> Iterator[Dict[str, Any]]:
+        """Extract error handling patterns from file content.
+
+        Args:
+            content: File content to scan
+
+        Yields:
+            Dictionaries with 'type' and 'pattern' keys for each error handling pattern found
+        """
         for pattern, error_type in ERROR_PATTERNS:
             if re.search(pattern, content, re.IGNORECASE):
                 yield {"type": error_type, "pattern": pattern}

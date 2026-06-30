@@ -4,7 +4,10 @@ from .....factory.validators.base import ValidationResult, ValidationLevel
 
 
 class CrewAIValidator:
+    """Validator for CrewAI-specific workflow rules and constraints."""
+
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Runs CrewAI-specific validation checks on the given workflow."""
         results = []
         has_llm = any(n.node_type == NodeType.LLM_CALL for n in workflow.nodes.values())
         if has_llm:

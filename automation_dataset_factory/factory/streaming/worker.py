@@ -8,6 +8,17 @@ from typing import Any, Callable, Dict, Iterator, List, Optional
 
 @dataclass
 class WorkerResult:
+    """Result produced by a parallel worker after processing an item.
+
+    Attributes:
+        repo_url: URL or identifier of the processed item.
+        success: Whether processing succeeded.
+        records_generated: Number of records produced.
+        workflows_found: Number of workflows discovered.
+        error: Error message if processing failed.
+        elapsed_seconds: Time spent processing.
+        metadata: Additional worker-specific metadata.
+    """
     repo_url: str
     success: bool
     records_generated: int = 0
@@ -20,6 +31,12 @@ class WorkerResult:
 class ParallelWorker:
     def __init__(self, num_workers: int = 4,
                  process_fn: Optional[Callable] = None):
+        """Initialize the parallel worker pool.
+
+        Args:
+            num_workers: Number of worker threads (1-8).
+            process_fn: Optional callable to process each submitted item.
+        """
         self.num_workers = max(1, min(num_workers, 8))
         self.process_fn = process_fn
         self._input_queue: queue.Queue = queue.Queue()
@@ -28,6 +45,8 @@ class ParallelWorker:
         self._workers: List[threading.Thread] = []
 
     def start(self):
+        """Start the worker threads.
+        """
         self._stop_event.clear()
         for i in range(self.num_workers):
             t = threading.Thread(target=self._worker_loop, args=(i,), daemon=True)
@@ -35,6 +54,8 @@ class ParallelWorker:
             self._workers.append(t)
 
     def stop(self):
+        """Stop all worker threads and wait for them to finish.
+        """
         self._stop_event.set()
         for _ in self._workers:
             self._input_queue.put(None)
@@ -43,13 +64,31 @@ class ParallelWorker:
         self._workers.clear()
 
     def submit(self, item: Any):
+        """Submit a single item to the worker queue.
+
+        Args:
+            item: The item to be processed by a worker.
+        """
         self._input_queue.put(item)
 
     def submit_batch(self, items: list):
+        """Submit multiple items to the worker queue.
+
+        Args:
+            items: List of items to be processed.
+        """
         for item in items:
             self.submit(item)
 
     def results(self, timeout: Optional[float] = None) -> Iterator[WorkerResult]:
+        """Iterate over worker results as they become available.
+
+        Args:
+            timeout: Optional maximum time in seconds to wait for results.
+
+        Yields:
+            WorkerResult instances from completed work items.
+        """
         deadline = time.time() + timeout if timeout else None
         active = len(self._workers)
         while active > 0:

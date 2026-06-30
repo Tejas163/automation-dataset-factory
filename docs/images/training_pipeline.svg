@@ -1,0 +1,220 @@
+<!--
+Mermaid Source (training_pipeline.md):
+==========================================
+flowchart LR
+    subgraph Inputs["Inputs"]
+        Dataset[Dataset\n(SFT / DPO / GRPO / etc.)]
+        Model[Base Model\n(HuggingFace)]
+        TConfig[Training Config\n(configs.py)]
+    end
+
+    subgraph Training["Training Pipeline"]
+        direction TB
+        CR[CurriculumRunner\nCurriculumSchedule\nstage progression]
+        UT[UnslothTrainer\nLoRA / QLoRA\n4-bit quantization]
+        Eval[Evaluator\nper-stage eval]
+        BM[BenchmarkSuite\nMulti-backend benchmarks]
+    end
+
+    subgraph Export["Model Export"]
+        direction TB
+        LM[LoRAMerger\nmerge adapter weights]
+        Q[Quantizer\nGGUF quantization]
+        GF[GGUFFactory\nGGUF format conversion]
+        ME[ModelExporter\nHuggingFace Hub upload]
+    end
+
+    subgraph Artifacts["Artifacts"]
+        CKPT[Checkpoints\n(training/checkpoints/)]
+        ERes[Eval Results\n(JSON + Markdown)]
+        BRes[Benchmark Results\nper-backend scores]
+        MC[Model Card\n(README.md)]
+        GGUFFile[GGUF File\n(qwen2.5-coder-1.5b-instruct.Q4_K_M.gguf)]
+    end
+
+    subgraph Monitoring["Monitoring"]
+        ET[Experiment Tracking V20\n(experiments/)]
+        CP[Checkpointing\n(checkpoints/)]
+    end
+
+    Dataset --> CR
+    Model --> UT
+    TConfig --> CR
+    TConfig --> UT
+    CR --> UT
+    UT --> Eval
+    Eval --> BM
+    BM --> LM
+    LM --> Q
+    Q --> GF
+    GF --> ME
+
+    UT --> CKPT
+    Eval --> ERes
+    BM --> BRes
+    ME --> MC
+    GF --> GGUFFile
+
+    Monitoring -.-> Training
+    Monitoring -.-> Export
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 750" width="1000" height="750" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#888"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="750" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">V18 Training Pipeline</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">Curriculum-based training with Unsloth, evaluation, benchmarking, and model export to GGUF</text>
+
+  <!-- ============================================ -->
+  <!-- INPUTS -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="300" height="160" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="180" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565C0">Inputs</text>
+
+  <rect x="45" y="95" width="270" height="40" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Dataset</text>
+  <text x="180" y="128" text-anchor="middle" font-size="9" fill="#555">(SFT / DPO / GRPO / etc.)</text>
+
+  <rect x="45" y="140" width="270" height="35" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="162" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Base Model</text>
+  <text x="180" y="174" text-anchor="middle" font-size="9" fill="#555">(HuggingFace)</text>
+
+  <rect x="45" y="180" width="270" height="30" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="200" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Training Config</text>
+  <text x="180" y="212" text-anchor="middle" font-size="9" fill="#555">(configs.py)</text>
+
+  <!-- Arrow from Inputs to Training -->
+  <line x1="300" y1="130" x2="330" y2="130" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="160" x2="330" y2="160" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="195" x2="330" y2="195" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- TRAINING PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="340" y="60" width="300" height="280" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="490" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#2E7D32">Training Pipeline</text>
+
+  <rect x="355" y="95" width="270" height="45" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">CurriculumRunner</text>
+  <text x="490" y="127" text-anchor="middle" font-size="9" fill="#555">CurriculumSchedule, stage progression</text>
+
+  <line x1="490" y1="140" x2="490" y2="152" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="355" y="155" width="270" height="45" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">UnslothTrainer</text>
+  <text x="490" y="187" text-anchor="middle" font-size="9" fill="#555">LoRA / QLoRA, 4-bit quantization</text>
+
+  <line x1="490" y1="200" x2="490" y2="212" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="355" y="215" width="270" height="40" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="232" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Evaluator</text>
+  <text x="490" y="247" text-anchor="middle" font-size="9" fill="#555">per-stage eval</text>
+
+  <line x1="490" y1="255" x2="490" y2="267" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="355" y="270" width="270" height="40" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="287" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">BenchmarkSuite</text>
+  <text x="490" y="302" text-anchor="middle" font-size="9" fill="#555">Multi-backend benchmarks</text>
+
+  <!-- Arrow from Training to Export -->
+  <line x1="640" y1="290" x2="660" y2="290" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- MODEL EXPORT -->
+  <!-- ============================================ -->
+  <rect x="670" y="60" width="300" height="260" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="820" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">Model Export</text>
+
+  <rect x="685" y="95" width="270" height="40" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="820" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">LoRAMerger</text>
+  <text x="820" y="127" text-anchor="middle" font-size="9" fill="#555">merge adapter weights</text>
+
+  <line x1="820" y1="135" x2="820" y2="148" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="685" y="150" width="270" height="40" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="820" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">Quantizer</text>
+  <text x="820" y="182" text-anchor="middle" font-size="9" fill="#555">GGUF quantization</text>
+
+  <line x1="820" y1="190" x2="820" y2="203" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="685" y="205" width="270" height="40" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="820" y="222" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">GGUFFactory</text>
+  <text x="820" y="237" text-anchor="middle" font-size="9" fill="#555">GGUF format conversion</text>
+
+  <line x1="820" y1="245" x2="820" y2="258" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="685" y="260" width="270" height="40" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="820" y="277" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">ModelExporter</text>
+  <text x="820" y="292" text-anchor="middle" font-size="9" fill="#555">HuggingFace Hub upload</text>
+
+  <!-- ============================================ -->
+  <!-- ARTIFACTS -->
+  <!-- ============================================ -->
+  <rect x="30" y="340" width="940" height="200" rx="8" fill="#FFF8E1" stroke="#FFE082" stroke-width="2"/>
+  <text x="500" y="362" text-anchor="middle" font-size="13" font-weight="bold" fill="#F57F17">Artifacts</text>
+
+  <rect x="45" y="378" width="160" height="60" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="125" y="398" text-anchor="middle" font-size="11" font-weight="bold" fill="#F57F17">Checkpoints</text>
+  <text x="125" y="415" text-anchor="middle" font-size="9" fill="#555">(training/</text>
+  <text x="125" y="428" text-anchor="middle" font-size="9" fill="#555">checkpoints/)</text>
+
+  <rect x="215" y="378" width="160" height="60" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="295" y="398" text-anchor="middle" font-size="11" font-weight="bold" fill="#F57F17">Eval Results</text>
+  <text x="295" y="415" text-anchor="middle" font-size="9" fill="#555">(JSON +</text>
+  <text x="295" y="428" text-anchor="middle" font-size="9" fill="#555">Markdown)</text>
+
+  <rect x="385" y="378" width="180" height="60" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="475" y="398" text-anchor="middle" font-size="11" font-weight="bold" fill="#F57F17">Benchmark Results</text>
+  <text x="475" y="415" text-anchor="middle" font-size="9" fill="#555">per-backend</text>
+  <text x="475" y="428" text-anchor="middle" font-size="9" fill="#555">scores</text>
+
+  <rect x="575" y="378" width="160" height="60" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="655" y="398" text-anchor="middle" font-size="11" font-weight="bold" fill="#F57F17">Model Card</text>
+  <text x="655" y="415" text-anchor="middle" font-size="9" fill="#555">(README.md)</text>
+
+  <rect x="745" y="378" width="210" height="60" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="850" y="398" text-anchor="middle" font-size="10" font-weight="bold" fill="#F57F17">GGUF File</text>
+  <text x="850" y="415" text-anchor="middle" font-size="8" fill="#555">qwen2.5-coder-1.5b-</text>
+  <text x="850" y="428" text-anchor="middle" font-size="8" fill="#555">instruct.Q4_K_M.gguf</text>
+
+  <!-- Arrows from Training/Export to Artifacts -->
+  <line x1="490" y1="320" x2="490" y2="340" stroke="#555" stroke-width="1" stroke-dasharray="4,2"/>
+  <line x1="490" y1="340" x2="125" y2="373" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <line x1="490" y1="255" x2="295" y2="373" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <line x1="490" y1="310" x2="475" y2="373" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <line x1="820" y1="300" x2="655" y2="373" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <line x1="820" y1="245" x2="850" y2="373" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- MONITORING -->
+  <!-- ============================================ -->
+  <rect x="30" y="555" width="940" height="80" rx="8" fill="#FCE4EC" stroke="#F48FB1" stroke-width="2"/>
+  <text x="500" y="577" text-anchor="middle" font-size="13" font-weight="bold" fill="#AD1457">Monitoring</text>
+
+  <rect x="250" y="595" width="200" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="350" y="615" text-anchor="middle" font-size="11" font-weight="bold" fill="#AD1457">Experiment Tracking V20</text>
+  <text x="350" y="630" text-anchor="middle" font-size="9" fill="#555">(experiments/)</text>
+
+  <rect x="530" y="595" width="180" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="620" y="615" text-anchor="middle" font-size="11" font-weight="bold" fill="#AD1457">Checkpointing</text>
+  <text x="620" y="630" text-anchor="middle" font-size="9" fill="#555">(checkpoints/)</text>
+
+  <!-- Dashed arrows from Monitoring -->
+  <path d="M 350 595 L 350 550 L 490 340" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <path d="M 620 595 L 620 550 L 820 340" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+</svg>

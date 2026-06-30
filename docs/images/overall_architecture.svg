@@ -1,0 +1,207 @@
+<!--
+Mermaid Source (overall_architecture.md):
+==========================================
+flowchart TD
+    subgraph Input["Input Layer"]
+        direction LR
+        Config["Config / CLI Args"]
+        Ontology["YAML Ontology\n(ontology.yaml)"]
+        Templates["Template Library\n(workflow_templates.yaml)"]
+        DomainRules["Domain Rules\n(action_to_primitive_mapping.yaml)"]
+        Primitives["Workflow Primitives\n(workflow_primitives.yaml)"]
+    end
+
+    subgraph Processing["Processing Layer"]
+        direction TB
+        Planning["Planning Engine\n(planning/)"]
+        IR["IR Construction\n(ir/)"]
+        Semantic["Semantic Graph\n(semantic/)"]
+        BackendGen["Backend Generator\n(plugins/)"]
+        Validator["Validator\n(validators/)"]
+        Repair["Repair Engine\n(mutation/)"]
+    end
+
+    subgraph Output["Output Layer"]
+        direction LR
+        JSONL["JSONL Exporter"]
+        Parquet["Parquet Exporter"]
+        CSV["CSV Exporter"]
+        SQLite["SQLite Exporter"]
+        DuckDB["DuckDB Exporter"]
+        Arrow["Arrow Exporter"]
+    end
+
+    subgraph Supporting["Supporting Layer"]
+        direction LR
+        Metrics["Metrics\n(metrics/)"]
+        Vis["Visualization\n(visualization/)"]
+        Replay["Replay\n(replay/)"]
+        Checkpoint["Checkpoint\n(checkpoints/)"]
+        Streaming["Streaming\n(streaming/)"]
+    end
+
+    Input --> Planning
+    Planning --> IR
+    IR --> Semantic
+    Semantic --> BackendGen
+    BackendGen --> Validator
+    Validator --> Repair
+    Repair --> Validator
+    Validator --> Output
+    Supporting -.-> Processing
+    Supporting -.-> Output
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#888"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="800" fill="#FAFBFC" rx="8"/>
+
+  <!-- Title -->
+  <text x="500" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a2e">Overall System Architecture</text>
+  <text x="500" y="50" text-anchor="middle" font-size="12" fill="#666">Complete compiler-pipeline architecture of the Automation Dataset Factory V12</text>
+
+  <!-- ============================================ -->
+  <!-- INPUT LAYER -->
+  <!-- ============================================ -->
+  <rect x="30" y="70" width="940" height="150" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="500" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#1565C0">Input Layer</text>
+
+  <rect x="45" y="105" width="170" height="50" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="130" y="125" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Config / CLI Args</text>
+
+  <rect x="225" y="105" width="170" height="50" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="310" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">YAML Ontology</text>
+  <text x="310" y="138" text-anchor="middle" font-size="10" fill="#555">(ontology.yaml)</text>
+
+  <rect x="405" y="105" width="170" height="50" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Template Library</text>
+  <text x="490" y="138" text-anchor="middle" font-size="10" fill="#555">(workflow_templates.yaml)</text>
+
+  <rect x="585" y="105" width="190" height="50" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="680" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Domain Rules</text>
+  <text x="680" y="138" text-anchor="middle" font-size="10" fill="#555">(action_to_primitive_mapping.yaml)</text>
+
+  <rect x="785" y="105" width="170" height="50" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="870" y="122" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Workflow Primitives</text>
+  <text x="870" y="138" text-anchor="middle" font-size="10" fill="#555">(workflow_primitives.yaml)</text>
+
+  <!-- Arrow from Input to Processing -->
+  <line x1="500" y1="220" x2="500" y2="248" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- PROCESSING LAYER -->
+  <!-- ============================================ -->
+  <rect x="30" y="255" width="940" height="260" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="500" y="277" text-anchor="middle" font-size="14" font-weight="bold" fill="#2E7D32">Processing Layer</text>
+
+  <!-- Processing boxes in a vertical pipeline -->
+  <rect x="370" y="295" width="260" height="42" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="500" y="312" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Planning Engine</text>
+  <text x="500" y="328" text-anchor="middle" font-size="10" fill="#555">(planning/)</text>
+
+  <line x1="500" y1="337" x2="500" y2="348" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="355" width="260" height="42" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="500" y="372" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">IR Construction</text>
+  <text x="500" y="388" text-anchor="middle" font-size="10" fill="#555">(ir/)</text>
+
+  <line x1="500" y1="397" x2="500" y2="408" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="415" width="260" height="42" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="500" y="432" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Semantic Graph</text>
+  <text x="500" y="448" text-anchor="middle" font-size="10" fill="#555">(semantic/)</text>
+
+  <line x1="500" y1="457" x2="500" y2="468" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="475" width="260" height="42" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="500" y="492" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Backend Generator</text>
+  <text x="500" y="508" text-anchor="middle" font-size="10" fill="#555">(plugins/)</text>
+
+  <!-- Side-by-side Validator and Repair -->
+  <line x1="630" y1="496" x2="720" y2="496" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="728" y="478" width="220" height="38" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="838" y="495" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Validator</text>
+  <text x="838" y="510" text-anchor="middle" font-size="10" fill="#555">(validators/)</text>
+
+  <!-- Repair below Validator -->
+  <line x1="838" y1="516" x2="838" y2="528" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="728" y="535" width="220" height="38" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="838" y="552" text-anchor="middle" font-size="11" font-weight="bold" fill="#2E7D32">Repair Engine</text>
+  <text x="838" y="567" text-anchor="middle" font-size="10" fill="#555">(mutation/)</text>
+
+  <!-- Repair -> Validator feedback loop -->
+  <path d="M 728 554 L 650 554 L 650 497 L 720 497" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+  <text x="665" y="530" font-size="9" fill="#888" text-anchor="middle">feedback loop</text>
+
+  <!-- Arrow from Processing to Output -->
+  <line x1="500" y1="515" x2="500" y2="545" stroke="#555" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- OUTPUT LAYER -->
+  <!-- ============================================ -->
+  <rect x="30" y="552" width="940" height="100" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="500" y="574" text-anchor="middle" font-size="14" font-weight="bold" fill="#E65100">Output Layer</text>
+
+  <rect x="45" y="590" width="140" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="115" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">JSONL Exporter</text>
+
+  <rect x="195" y="590" width="140" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="265" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">Parquet Exporter</text>
+
+  <rect x="345" y="590" width="130" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="410" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">CSV Exporter</text>
+
+  <rect x="485" y="590" width="140" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="555" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">SQLite Exporter</text>
+
+  <rect x="635" y="590" width="150" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="710" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">DuckDB Exporter</text>
+
+  <rect x="795" y="590" width="150" height="42" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="870" y="615" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">Arrow Exporter</text>
+
+  <!-- ============================================ -->
+  <!-- SUPPORTING LAYER -->
+  <!-- ============================================ -->
+  <rect x="30" y="670" width="940" height="100" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="500" y="692" text-anchor="middle" font-size="14" font-weight="bold" fill="#6A1B9A">Supporting Layer</text>
+
+  <rect x="45" y="708" width="160" height="42" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="125" y="728" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Metrics</text>
+  <text x="125" y="743" text-anchor="middle" font-size="10" fill="#555">(metrics/)</text>
+
+  <rect x="215" y="708" width="160" height="42" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="295" y="728" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Visualization</text>
+  <text x="295" y="743" text-anchor="middle" font-size="10" fill="#555">(visualization/)</text>
+
+  <rect x="385" y="708" width="140" height="42" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="455" y="728" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Replay</text>
+  <text x="455" y="743" text-anchor="middle" font-size="10" fill="#555">(replay/)</text>
+
+  <rect x="535" y="708" width="160" height="42" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="615" y="728" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Checkpoint</text>
+  <text x="615" y="743" text-anchor="middle" font-size="10" fill="#555">(checkpoints/)</text>
+
+  <rect x="705" y="708" width="150" height="42" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="780" y="728" text-anchor="middle" font-size="11" font-weight="bold" fill="#6A1B9A">Streaming</text>
+  <text x="780" y="743" text-anchor="middle" font-size="10" fill="#555">(streaming/)</text>
+
+  <!-- Dashed arrows from Supporting to Processing and Output -->
+  <path d="M 180 708 L 180 660 L 340 660 L 340 475" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrow-dashed)"/>
+  <path d="M 870 708 L 870 660 L 870 650" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- Legend -->
+  <text x="30" y="790" font-size="10" fill="#999">Color legend: Blue = Input Layer | Green = Processing Layer | Orange = Output Layer | Purple = Supporting Layer</text>
+</svg>

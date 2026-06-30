@@ -42,6 +42,9 @@ datasets/
 *.arrow
 *.duckdb
 
+# Model files
+*.gguf
+
 # training
 runs/
 outputs/

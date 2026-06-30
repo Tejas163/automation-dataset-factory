@@ -12,6 +12,20 @@ from .reasoning import ReasoningEngine, apply_reasoning_to_record
 
 @dataclass
 class ExtractedError:
+    """Represents an error or exception extracted from source code or workflow.
+
+    Attributes:
+        error_type: Classification of the error (e.g. raise, catch, validation)
+        error_message: The error message text
+        source_file: Source file where the error was found
+        line_number: Line number in the source file
+        context: Surrounding code context
+        stack_trace: Associated stack trace text
+        exception_class: Name of the exception class
+        fix_suggestion: Auto-generated fix suggestion
+        severity: Severity level (critical, high, medium, low)
+        category: Category of the error (exception, stack_trace, validation)
+    """
     error_type: str = ""
     error_message: str = ""
     source_file: str = ""
@@ -25,6 +39,7 @@ class ExtractedError:
 
     @property
     def signature(self) -> str:
+        """Return a unique signature for this error based on type and message."""
         return f"{self.error_type}:{self.error_message[:100]}"
 
 
@@ -60,6 +75,14 @@ VALIDATION_PATTERNS = [
 
 @dataclass
 class ExtractedLog:
+    """Represents a log statement extracted from source code.
+
+    Attributes:
+        level: Log level (e.g. error, warning, critical)
+        message: The log message content
+        source_file: Source file where the log was found
+        line_number: Line number in the source file
+    """
     level: str = ""
     message: str = ""
     source_file: str = ""
@@ -68,6 +91,16 @@ class ExtractedLog:
 
 @dataclass
 class RepairAction:
+    """Represents a suggested repair action for a detected error.
+
+    Attributes:
+        error_type: Type of error being repaired
+        detection_method: How the error was detected
+        fix_description: Description of the fix
+        code_before: Code snippet before the fix
+        code_after: Code snippet after the fix
+        confidence: Confidence score for the repair suggestion
+    """
     error_type: str = ""
     detection_method: str = ""
     fix_description: str = ""
@@ -77,11 +110,32 @@ class RepairAction:
 
 
 class ErrorExtractor:
+    """Extracts error patterns, exception handling, logging, and validation from source code.
+
+    Uses regex patterns to detect exceptions, stack traces, logging calls,
+    and validation logic. Generates SFT records for root cause analysis,
+    bug fix, repair, failure prediction, and next-best-action tasks.
+    """
+
     def __init__(self, max_errors: int = 100):
+        """Initialize the error extractor.
+
+        Args:
+            max_errors: Maximum number of errors to extract
+        """
         self.max_errors = max_errors
         self.reasoning = ReasoningEngine()
 
     def extract_from_file(self, file_path: str, content: str) -> Iterator[ExtractedError]:
+        """Extract errors and stack traces from a single file's content.
+
+        Args:
+            file_path: Path to the source file (for reference)
+            content: File content to scan
+
+        Yields:
+            ExtractedError instances for each error pattern found
+        """
         lines = content.split("\n")
         for i, line in enumerate(lines):
             for pattern, etype in EXCEPTION_PATTERNS:
@@ -115,6 +169,15 @@ class ErrorExtractor:
                     break
 
     def extract_logging(self, content: str, file_path: str) -> Iterator[ExtractedLog]:
+        """Extract logging statements from file content.
+
+        Args:
+            content: File content to scan
+            file_path: Path to the source file
+
+        Yields:
+            ExtractedLog instances for each logging call found
+        """
         for i, line in enumerate(content.split("\n")):
             for pattern, ltype in LOGGING_PATTERNS:
                 if re.search(pattern, line):
@@ -127,6 +190,15 @@ class ErrorExtractor:
                     break
 
     def extract_validation(self, file_path: str, content: str) -> Iterator[ExtractedError]:
+        """Extract validation patterns from file content.
+
+        Args:
+            file_path: Path to the source file
+            content: File content to scan
+
+        Yields:
+            ExtractedError instances for each validation pattern found
+        """
         for i, line in enumerate(content.split("\n")):
             for pattern, vtype in VALIDATION_PATTERNS:
                 if re.search(pattern, line):
@@ -143,6 +215,16 @@ class ErrorExtractor:
                     break
 
     def extract_from_workflow(self, workflow: Workflow) -> Iterator[ExtractedError]:
+        """Extract error handling patterns from a workflow definition.
+
+        Inspects nodes for catch_errors configurations.
+
+        Args:
+            workflow: The workflow to analyze
+
+        Yields:
+            ExtractedError instances for each error handling pattern found
+        """
         for nid, node in workflow.nodes.items():
             if node.node_type in (NodeType.API, NodeType.TASK, NodeType.SCRIPT):
                 if node.catch_errors:
@@ -156,6 +238,16 @@ class ErrorExtractor:
                     )
 
     def extract_from_repository(self, files: List[str], repo_path: str, workflow: Optional[Workflow] = None) -> Iterator[ExtractedError]:
+        """Extract errors from repository files and an optional workflow.
+
+        Args:
+            files: List of file paths to scan
+            repo_path: Root path of the repository
+            workflow: Optional workflow to extract errors from
+
+        Yields:
+            ExtractedError instances from all sources
+        """
         count = 0
         code_files = [f for f in files if f.endswith((".py", ".js", ".ts", ".go", ".java", ".sh", ".yaml", ".yml"))]
         for fp in code_files[:100]:
@@ -181,6 +273,18 @@ class ErrorExtractor:
                 count += 1
 
     def generate_sft_records(self, errors: List[ExtractedError], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate SFT records from extracted errors.
+
+        Produces records for error_root_cause_analysis, error_bug_fix,
+        error_repair, error_failure_prediction, and error_next_best_action tasks.
+
+        Args:
+            errors: List of extracted errors to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each error and task type
+        """
         seen: Set[str] = set()
         for error in errors:
             trace = self.reasoning.generate_error_reasoning(error.error_type, error.error_message, {"category": error.category})
@@ -375,4 +479,15 @@ class ErrorExtractor:
         return "\n".join(lines)
 
     def generate_repair_records(self, errors: List[ExtractedError], technology: str = "") -> Iterator[SFTRecord]:
+        """Generate repair-focused SFT records from extracted errors.
+
+        Delegates to generate_sft_records.
+
+        Args:
+            errors: List of extracted errors to process
+            technology: Technology label for the generated records
+
+        Yields:
+            SFTRecord instances for each error repair task
+        """
         yield from self.generate_sft_records(errors, technology)

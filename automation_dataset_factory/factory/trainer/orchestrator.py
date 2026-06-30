@@ -29,6 +29,7 @@ from .configs import HardwareConfigGenerator
 
 @dataclass
 class OrchestratorConfig:
+    """Configuration for the TrainingOrchestrator pipeline."""
     dataset_dir: str = "dataset"
     output_dir: str = "output"
     checkpoint_dir: str = "checkpoints/trainer"
@@ -60,6 +61,8 @@ class OrchestratorConfig:
 
 @dataclass
 class OrchestratorProgress:
+    """Tracks the current progress of the training pipeline."""
+
     phase: str = "initialized"
     stage: str = ""
     epoch: int = 0
@@ -70,6 +73,7 @@ class OrchestratorProgress:
     elapsed_seconds: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
+        """Convert progress state to a serializable dictionary."""
         return {
             "phase": self.phase,
             "stage": self.stage,
@@ -83,7 +87,19 @@ class OrchestratorProgress:
 
 
 class TrainingOrchestrator:
+    """Orchestrates the full training pipeline.
+
+    Manages model loading, dataset building, curriculum training, evaluation,
+    benchmarking, merging, quantization, GGUF export, model card generation,
+    and final export of all artifacts.
+    """
+
     def __init__(self, config: Optional[OrchestratorConfig] = None):
+        """Initialize the orchestrator with an optional configuration.
+
+        Args:
+            config: Configuration for the training pipeline. Uses defaults if None.
+        """
         self.config = config or OrchestratorConfig()
         self.progress = OrchestratorProgress()
 
@@ -109,6 +125,7 @@ class TrainingOrchestrator:
         self._callbacks: List[Callable] = []
 
     def initialize(self):
+        """Set up all pipeline components including model, trainer, and utilities."""
         self._start_time = time.time()
         hw_config = HardwareConfigGenerator()
 
@@ -188,13 +205,25 @@ class TrainingOrchestrator:
         self._setup_output_dirs()
 
     def _setup_output_dirs(self):
+        """Create output subdirectories for all pipeline artifacts."""
         for subdir in ["training", "merged", "quantized", "gguf", "model_card", "export", "configs", "evaluation", "benchmark"]:
             os.makedirs(os.path.join(self.config.output_dir, subdir), exist_ok=True)
 
     def add_callback(self, callback: Callable):
+        """Register a progress callback function.
+
+        Args:
+            callback: Function called with (event, data) on phase transitions.
+        """
         self._callbacks.append(callback)
 
     def _notify(self, event: str, data: Optional[Dict] = None):
+        """Notify all registered callbacks of a pipeline event.
+
+        Args:
+            event: Event name string.
+            data: Optional dictionary of event data.
+        """
         for cb in self._callbacks:
             try:
                 cb(event, data or {})
@@ -202,11 +231,17 @@ class TrainingOrchestrator:
                 pass
 
     def load_dataset(self) -> Iterator[SFTRecord]:
+        """Build and stream the training dataset from the configured directory.
+
+        Returns:
+            An iterator of SFTRecord instances.
+        """
         self.progress.phase = "loading_dataset"
         self._notify("phase_start", {"phase": "loading_dataset"})
         return self.dataset_builder.build_stream()
 
     def load_model(self):
+        """Load the base model and tokenizer via the UnslothTrainer."""
         self.progress.phase = "loading_model"
         self._notify("phase_start", {"phase": "loading_model"})
         model, hf_tokenizer = self.trainer.load_model()
@@ -215,6 +250,14 @@ class TrainingOrchestrator:
         self.inference.load(model, hf_tokenizer)
 
     def run_curriculum(self, records: Iterator[SFTRecord]) -> CurriculumSummary:
+        """Run curriculum learning stages on the provided records.
+
+        Args:
+            records: Iterator of SFTRecord instances to process.
+
+        Returns:
+            A CurriculumSummary with results across all stages.
+        """
         self.progress.phase = "curriculum"
         self._notify("phase_start", {"phase": "curriculum"})
 
@@ -265,6 +308,15 @@ class TrainingOrchestrator:
             )
 
     def train(self, train_dataset, eval_dataset=None):
+        """Run model training with the given datasets.
+
+        Args:
+            train_dataset: Training dataset for the model.
+            eval_dataset: Optional evaluation dataset.
+
+        Returns:
+            Training result dictionary with loss and step information.
+        """
         self.progress.phase = "training"
         self._notify("phase_start", {"phase": "training"})
 
@@ -285,6 +337,14 @@ class TrainingOrchestrator:
         return result
 
     def evaluate(self, eval_dataset) -> EvaluationResult:
+        """Evaluate the trained model on the evaluation dataset.
+
+        Args:
+            eval_dataset: Dataset to evaluate against.
+
+        Returns:
+            EvaluationResult with loss, perplexity, accuracy, and other metrics.
+        """
         self.progress.phase = "evaluation"
         self._notify("phase_start", {"phase": "evaluation"})
 
@@ -299,6 +359,14 @@ class TrainingOrchestrator:
         return result
 
     def benchmark(self, task_data: Optional[Dict[str, List[Dict]]] = None) -> BenchmarkResult:
+        """Run benchmark tasks against the trained model.
+
+        Args:
+            task_data: Optional dict mapping task names to sample data lists.
+
+        Returns:
+            BenchmarkResult with per-task and overall metrics.
+        """
         self.progress.phase = "benchmark"
         self._notify("phase_start", {"phase": "benchmark"})
 
@@ -312,6 +380,11 @@ class TrainingOrchestrator:
         return result
 
     def merge(self) -> MergeResult:
+        """Merge LoRA adapters into the base model.
+
+        Returns:
+            MergeResult with output path and merge details.
+        """
         self.progress.phase = "merging"
         self._notify("phase_start", {"phase": "merging"})
 
@@ -321,6 +394,11 @@ class TrainingOrchestrator:
         return result
 
     def quantize(self) -> QuantizationResult:
+        """Quantize the merged model to a lower precision.
+
+        Returns:
+            QuantizationResult with output path and compression details.
+        """
         self.progress.phase = "quantization"
         self._notify("phase_start", {"phase": "quantization"})
 
@@ -331,6 +409,11 @@ class TrainingOrchestrator:
         return result
 
     def export_gguf(self) -> GGUFResult:
+        """Export the model to GGUF format for use with llama.cpp.
+
+        Returns:
+            GGUFResult with output path and conversion details.
+        """
         self.progress.phase = "gguf_export"
         self._notify("phase_start", {"phase": "gguf_export"})
 
@@ -347,6 +430,17 @@ class TrainingOrchestrator:
         eval_summary: str = "",
         benchmark_summary: str = "",
     ) -> ModelCard:
+        """Generate a model card with training, evaluation, and benchmark summaries.
+
+        Args:
+            training_summary: Text summary of training results.
+            dataset_summary: Text summary of the dataset.
+            eval_summary: Text summary of evaluation results.
+            benchmark_summary: Text summary of benchmark results.
+
+        Returns:
+            The generated ModelCard instance.
+        """
         self.progress.phase = "model_card"
         self._notify("phase_start", {"phase": "model_card"})
 
@@ -365,6 +459,11 @@ class TrainingOrchestrator:
         return card
 
     def export_model(self) -> "ExportResult":
+        """Export all model artifacts including configs, benchmark, and evaluation results.
+
+        Returns:
+            ExportResult with paths of all exported artifacts.
+        """
         from .exporter import ExportResult
         self.progress.phase = "export"
         self._notify("phase_start", {"phase": "export"})
@@ -398,6 +497,16 @@ class TrainingOrchestrator:
         eval_dataset=None,
         benchmark_data: Optional[Dict[str, List[Dict]]] = None,
     ) -> Dict[str, Any]:
+        """Run the complete training pipeline end-to-end.
+
+        Args:
+            train_dataset: Optional training dataset. If None, training is skipped.
+            eval_dataset: Optional evaluation dataset.
+            benchmark_data: Optional dict of benchmark task data.
+
+        Returns:
+            Dictionary of all pipeline stage results.
+        """
         self._start_time = time.time()
         results: Dict[str, Any] = {}
 
@@ -438,19 +547,42 @@ class TrainingOrchestrator:
         return results
 
     def get_progress(self) -> OrchestratorProgress:
+        """Get the current pipeline progress snapshot.
+
+        Returns:
+            OrchestratorProgress with current phase, loss, accuracy, and timing.
+        """
         self.progress.elapsed_seconds = time.time() - self._start_time
         return self.progress
 
     def get_checkpointer(self) -> TrainingCheckpoint:
+        """Get the training checkpoint manager.
+
+        Returns:
+            The TrainingCheckpoint instance used by the pipeline.
+        """
         return self.checkpointer
 
     def save_config(self, path: str):
+        """Save the pipeline configuration to a JSON file.
+
+        Args:
+            path: File path for the JSON configuration output.
+        """
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(self.config.__dict__, f, indent=2, default=str)
 
     @classmethod
     def from_config(cls, config_path: str) -> "TrainingOrchestrator":
+        """Create an orchestrator instance from a JSON config file.
+
+        Args:
+            config_path: Path to the JSON configuration file.
+
+        Returns:
+            A TrainingOrchestrator initialized with the loaded config.
+        """
         with open(config_path, "r", encoding="utf-8") as f:
             data = json.load(f)
         cfg = OrchestratorConfig(**data)

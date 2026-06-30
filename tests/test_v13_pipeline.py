@@ -371,20 +371,20 @@ def test_pipeline_multi_family(tmp_path):
 def test_cli_build_sft():
     from automation_dataset_factory.factory.cli.main import cmd_build_sft
     class Args:
-        num_workflows = 2
+        input = ""
+        num_workflows = 5
         seed = 42
-        strategy = "template_only"
-        output = os.path.join(tempfile.gettempdir(), "cli_sft.jsonl")
-        domains = None
-        no_validate = True
-        no_repair = True
-        no_dedup = True
-        no_curriculum = False
-        no_balance = True
-        quality_threshold = 0.3
-        task_families = None
-        log_interval = 1
-        batch_size = 10
+        output = os.path.join(tempfile.gettempdir(), "test_sft_output.jsonl")
+        strategy = "balanced"
+        quality_threshold = 0.5
+        curriculum = True
+        deduplication = True
+        balancing = False
+        target_per_class = 0
+        checkpoint_dir = ""
+        resume = False
+        max_records = 0
+        log_interval = 1000
     args = Args()
     try:
         cmd_build_sft(args)
@@ -515,3 +515,105 @@ def test_generated_output_contains_code():
     for rec in planning_recs:
         assert rec.output
         assert len(rec.output) > 20
+
+
+# ============================================================
+# V19+ Regression Tests: record count & dedup rate guarantees
+# ============================================================
+
+def test_100_workflows_produce_1000_records():
+    """Regression: 100 workflows must generate >= 1000 SFT records.
+       Previously the dedup signature (hash of static instruction+task)
+       caused >99.99% of records to be falsely deduplicated."""
+    config = PipelineConfig(
+        num_workflows=100, seed=42, strategy="balanced",
+        curriculum_enabled=True, balance_enabled=False,
+        deduplicate=True, quality_threshold=0.3,
+        log_interval=50, stream_batch_size=100,
+        sft_output=os.path.join(tempfile.gettempdir(), "regression_100.jsonl"),
+    )
+    pipeline = PipelineEngine(config)
+    stats = pipeline.run_pipeline()
+    assert stats.total_records >= 1000, (
+        f"100 workflows must produce >= 1000 records, got {stats.total_records}"
+    )
+
+
+def test_dedup_rate_below_30_percent():
+    """Regression: dedup rate must not exceed 30% for unique workflows.
+       The old dedup signature caused >99.99% false dedup rate."""
+    config = PipelineConfig(
+        num_workflows=50, seed=42, strategy="balanced",
+        curriculum_enabled=True, balance_enabled=False,
+        deduplicate=True, quality_threshold=0.3,
+        log_interval=50, stream_batch_size=100,
+        sft_output=os.path.join(tempfile.gettempdir(), "regression_dedup.jsonl"),
+    )
+    pipeline = PipelineEngine(config)
+    all_records = []
+    dedup_hits = 0
+    for batch in pipeline.run():
+        all_records.extend(batch)
+    total_passed = len(all_records)
+    total_deduped = pipeline.stats.total_deduped
+    total = total_passed + total_deduped
+    if total > 0:
+        dedup_rate = (total_deduped / total) * 100
+    else:
+        dedup_rate = 0.0
+    assert dedup_rate < 30.0, (
+        f"Dedup rate must be < 30%, got {dedup_rate:.1f}% "
+        f"({total_deduped} deduped out of {total})"
+    )
+
+
+def test_dedup_preserves_true_duplicates():
+    """Intentional duplicates must still be removed."""
+    from automation_dataset_factory.factory.production.deduplicator import Deduplicator
+    dedup = Deduplicator()
+    rec = SFTRecord(
+        id="dup-test", task="nl_to_planning", difficulty="BEGINNER",
+        domain="cloud", instruction="test instruction", input="test input",
+        output="test output",
+        metadata=SFTMetadata(workflow_id="wf-1", task_family="nl_to_planning"),
+    )
+    assert not dedup.is_duplicate(rec), "First occurrence is not a duplicate"
+    assert dedup.is_duplicate(rec), "Second occurrence IS a duplicate"
+
+
+def test_multiple_workflows_different_records():
+    """Each workflow should produce distinct records (different input/output)."""
+    config = PipelineConfig(
+        num_workflows=3, seed=42, strategy="template_only",
+        curriculum_enabled=False, balance_enabled=False,
+        deduplicate=True, quality_threshold=0.3,
+        log_interval=1, stream_batch_size=100,
+        sft_output=os.path.join(tempfile.gettempdir(), "distinct_test.jsonl"),
+    )
+    pipeline = PipelineEngine(config)
+    all_records = []
+    record_count = 0
+    for batch in pipeline.run():
+        all_records.extend(batch)
+        record_count = len(all_records)
+    assert record_count >= 15, (
+        f"3 workflows should produce >= 15 distinct records, got {record_count}"
+    )
+
+
+def test_each_workflow_produces_all_task_families():
+    """Every workflow must emit records for all active generator families."""
+    config = SynthesisConfig(num_workflows=1, seed=42, strategy="template_only",
+                              validate=False, repair=False, deduplicate=False)
+    engine = SynthesisEngine(config)
+    ie = InstructionEngine(seed=42)
+    for wf in engine.generate():
+        records = list(ie.generate_all(wf))
+    tasks = set(r.task for r in records)
+    expected = {"nl_to_planning", "planning_to_ir", "planning_to_cloudslang",
+                "planning_to_uipath", "planning_to_langgraph", "planning_to_camunda",
+                "planning_to_temporal", "planning_to_crewai", "planning_to_agents",
+                "ir_graph_explanation"}
+    missing = expected - tasks
+    assert not missing, f"Workflow missing task families: {missing}"
+    assert len(tasks) >= len(expected)

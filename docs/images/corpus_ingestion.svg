@@ -1,0 +1,276 @@
+﻿<!--
+Mermaid Source (corpus_ingestion.md):
+==========================================
+flowchart TD
+    subgraph Sources["Data Sources"]
+        direction TB
+        Git[Git Repositories]
+        Local[Local Paths]
+        ZIP[ZIP Files]
+        List[List Files\n(URL list)]
+    end
+
+    subgraph Pipeline["Ingestion Pipeline"]
+        direction TB
+        RF[RepositoryFetcher\nclone / fetch / sparse checkout]
+        RS[RepositoryScanner\nfile scan / toy detection]
+        TD[TechnologyDetector\nlanguage / framework detection]
+        WE[WorkflowExtractor\nparse workflows from source]
+        DE[DocExtractor\ndocstring / comment pairs]
+    end
+
+    subgraph Knowledge["Knowledge Extraction"]
+        direction TB
+        API[APIExtractor]
+        PE[PatternExtractor]
+        EE[ErrorExtractor]
+        KE[KnowledgeExtractionEngine\nextract_all()]
+    end
+
+    subgraph Processing["Processing Pipeline"]
+        direction TB
+        IE[InstructionEngine\nSFT task template generation]
+        QS[QualityScorer\nscore + threshold filter]
+        CA[CurriculumAssigner\ndifficulty level assignment]
+        DEDUP[Deduplicator\ncontent signature dedup]
+        BAL[Balancer\ndomain / difficulty balancing]
+    end
+
+    subgraph Output["Output Layer"]
+        direction TB
+        SW[StreamWriter\nbatch write]
+        JSONL[JSONL]
+        Parquet[Parquet]
+        SQLite[SQLite]
+    end
+
+    subgraph Management["Management"]
+        direction LR
+        DM[DiskMonitor\nfree space / pause threshold]
+        RC[RepositoryCleanup\ncleanup on exit]
+        CM[CheckpointManager\nresume / failure recovery]
+    end
+
+    subgraph Parallel["Parallelism"]
+        PW[ParallelWorker pool]
+    end
+
+    Sources --> RF
+    RF --> RS
+    RS --> TD
+    TD --> WE
+    TD --> DE
+    WE --> IE
+    DE --> IE
+    WE --> KE
+    DE --> KE
+    TD --> KE
+    KE --> IE
+    IE --> QS
+    QS --> CA
+    CA --> DEDUP
+    DEDUP --> BAL
+    BAL --> SW
+    SW --> JSONL
+    SW --> Parquet
+    SW --> SQLite
+
+    DM -.-> RF
+    RC -.-> RF
+    CM -.-> RF
+    PW -.-> WE
+    PW -.-> IE
+
+    Management -.-> Pipeline
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" width="1000" height="850" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#888"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="850" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">V14 Corpus Ingestion Pipeline</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">Multi-source repository ingestion with technology detection, workflow/doc extraction, instruction generation, and deduplicated streaming output</text>
+
+  <!-- ============================================ -->
+  <!-- DATA SOURCES -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="300" height="160" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="180" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#1565C0">Data Sources</text>
+
+  <rect x="45" y="95" width="270" height="32" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Git Repositories</text>
+
+  <rect x="45" y="132" width="270" height="32" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="152" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">Local Paths</text>
+
+  <rect x="45" y="169" width="125" height="32" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="107" y="189" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">ZIP Files</text>
+
+  <rect x="180" y="169" width="135" height="32" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="247" y="189" text-anchor="middle" font-size="11" font-weight="bold" fill="#1565C0">List Files (URL)</text>
+
+  <!-- ============================================ -->
+  <!-- INGESTION PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="355" y="60" width="300" height="240" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="505" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#00838F">Ingestion Pipeline</text>
+
+  <rect x="370" y="95" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">RepositoryFetcher</text>
+  <text x="505" y="125" text-anchor="middle" font-size="8" fill="#555">clone / fetch / sparse checkout</text>
+
+  <line x1="505" y1="130" x2="505" y2="136" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="140" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="157" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">RepositoryScanner</text>
+  <text x="505" y="170" text-anchor="middle" font-size="8" fill="#555">file scan / toy detection</text>
+
+  <line x1="505" y1="175" x2="505" y2="181" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="185" width="270" height="35" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="202" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">TechnologyDetector</text>
+  <text x="505" y="215" text-anchor="middle" font-size="8" fill="#555">language / framework detection</text>
+
+  <!-- split to WE and DE -->
+  <line x1="430" y1="220" x2="430" y2="238" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="580" y1="220" x2="580" y2="238" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="242" width="120" height="45" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="430" y="260" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">Workflow</text>
+  <text x="430" y="275" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">Extractor</text>
+  <text x="430" y="283" text-anchor="middle" font-size="7" fill="#555">parse workflows</text>
+
+  <rect x="520" y="242" width="120" height="45" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="580" y="260" text-anchor="middle" font-size="10" font-weight="bold" fill="#00838F">DocExtractor</text>
+  <text x="580" y="278" text-anchor="middle" font-size="7" fill="#555">docstring / comments</text>
+
+  <!-- Sources -> Pipeline arrow -->
+  <line x1="300" y1="120" x2="348" y2="112" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- KNOWLEDGE EXTRACTION -->
+  <!-- ============================================ -->
+  <rect x="30" y="310" width="300" height="150" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="180" y="330" text-anchor="middle" font-size="13" font-weight="bold" fill="#6A1B9A">Knowledge Extraction</text>
+
+  <rect x="45" y="345" width="270" height="30" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="365" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">APIExtractor</text>
+
+  <rect x="45" y="380" width="270" height="30" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="400" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">PatternExtractor + ErrorExtractor</text>
+
+  <rect x="45" y="415" width="270" height="30" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="435" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">KnowledgeExtractionEngine</text>
+
+  <!-- Pipeline -> Knowledge arrows -->
+  <line x1="430" y1="287" x2="180" y2="340" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="580" y1="287" x2="180" y2="340" stroke="#555" stroke-width="1.5"/>
+  <line x1="505" y1="220" x2="180" y2="305" stroke="#555" stroke-width="1.5"/>
+
+  <!-- ============================================ -->
+  <!-- PROCESSING PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="355" y="310" width="300" height="250" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="505" y="330" text-anchor="middle" font-size="13" font-weight="bold" fill="#E65100">Processing Pipeline</text>
+
+  <rect x="370" y="345" width="270" height="35" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="362" text-anchor="middle" font-size="10" font-weight="bold" fill="#E65100">InstructionEngine</text>
+  <text x="505" y="375" text-anchor="middle" font-size="8" fill="#555">SFT task template generation</text>
+
+  <line x1="505" y1="380" x2="505" y2="386" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="390" width="270" height="35" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="407" text-anchor="middle" font-size="10" font-weight="bold" fill="#E65100">QualityScorer</text>
+  <text x="505" y="420" text-anchor="middle" font-size="8" fill="#555">score + threshold filter</text>
+
+  <line x1="505" y1="425" x2="505" y2="431" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="435" width="270" height="35" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="452" text-anchor="middle" font-size="10" font-weight="bold" fill="#E65100">CurriculumAssigner</text>
+  <text x="505" y="465" text-anchor="middle" font-size="8" fill="#555">difficulty level assignment</text>
+
+  <line x1="505" y1="470" x2="505" y2="476" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="370" y="480" width="270" height="35" rx="5" fill="#fff" stroke="#FFB74D" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="497" text-anchor="middle" font-size="10" font-weight="bold" fill="#E65100">Deduplicator + Balancer</text>
+  <text x="505" y="510" text-anchor="middle" font-size="8" fill="#555">content signature dedup / balancing</text>
+
+  <!-- Knowledge -> Processing arrows -->
+  <line x1="300" y1="380" x2="365" y2="362" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="300" y1="430" x2="365" y2="362" stroke="#555" stroke-width="1.5"/>
+
+  <!-- ============================================ -->
+  <!-- OUTPUT LAYER -->
+  <!-- ============================================ -->
+  <rect x="355" y="575" width="300" height="160" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="505" y="595" text-anchor="middle" font-size="13" font-weight="bold" fill="#2E7D32">Output Layer</text>
+
+  <rect x="370" y="610" width="270" height="35" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="505" y="627" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">StreamWriter</text>
+  <text x="505" y="640" text-anchor="middle" font-size="8" fill="#555">batch write</text>
+
+  <line x1="445" y1="645" x2="445" y2="658" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="505" y1="645" x2="505" y2="658" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="565" y1="645" x2="565" y2="658" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="662" width="120" height="30" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1" filter="url(#shadow)"/>
+  <text x="440" y="682" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">JSONL</text>
+
+  <rect x="510" y="662" width="120" height="30" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1" filter="url(#shadow)"/>
+  <text x="570" y="682" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">Parquet</text>
+
+  <rect x="640" y="662" width="0" height="30" rx="0" fill="none"/>
+
+  <!-- Processing -> Output arrow -->
+  <line x1="505" y1="560" x2="505" y2="573" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- MANAGEMENT -->
+  <!-- ============================================ -->
+  <rect x="30" y="480" width="300" height="150" rx="8" fill="#FCE4EC" stroke="#F48FB1" stroke-width="2"/>
+  <text x="180" y="500" text-anchor="middle" font-size="13" font-weight="bold" fill="#AD1457">Management</text>
+
+  <rect x="45" y="515" width="270" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="535" text-anchor="middle" font-size="10" font-weight="bold" fill="#AD1457">DiskMonitor</text>
+  <text x="180" y="545" text-anchor="middle" font-size="8" fill="#555">free space / pause threshold</text>
+
+  <rect x="45" y="550" width="270" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="570" text-anchor="middle" font-size="10" font-weight="bold" fill="#AD1457">RepositoryCleanup</text>
+  <text x="180" y="580" text-anchor="middle" font-size="8" fill="#555">cleanup on exit</text>
+
+  <rect x="45" y="585" width="270" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="180" y="605" text-anchor="middle" font-size="10" font-weight="bold" fill="#AD1457">CheckpointManager</text>
+  <text x="180" y="615" text-anchor="middle" font-size="8" fill="#555">resume / failure recovery</text>
+
+  <!-- Management -> Pipeline dashed arrows -->
+  <path d="M 300 530 L 330 530 L 330 112 L 365 112" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+  <path d="M 300 565 L 320 565 L 320 260 L 365 260" fill="none" stroke="#888" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ============================================ -->
+  <!-- PARALLELISM -->
+  <!-- ============================================ -->
+  <rect x="680" y="60" width="290" height="60" rx="8" fill="#FFF8E1" stroke="#FFE082" stroke-width="2"/>
+  <text x="825" y="82" text-anchor="middle" font-size="13" font-weight="bold" fill="#F57F17">Parallelism</text>
+
+  <rect x="695" y="92" width="260" height="22" rx="4" fill="#fff" stroke="#FFD54F" stroke-width="1" filter="url(#shadow)"/>
+  <text x="825" y="108" text-anchor="middle" font-size="10" font-weight="bold" fill="#F57F17">ParallelWorker pool</text>
+
+  <!-- Dashed arrows from Parallelism -->
+  <path d="M 695 107 L 660 107 L 660 260 L 645 260" fill="none" stroke="#888" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow-dashed)"/>
+
+  <!-- ============================================ -->
+  <!-- SQLite output -->
+  <!-- ============================================ -->
+  <rect x="510" y="702" width="120" height="30" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1" filter="url(#shadow)"/>
+  <text x="570" y="722" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">SQLite</text>
+</svg>

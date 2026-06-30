@@ -5,6 +5,12 @@ from uuid import uuid4
 
 
 class NodeType(Enum):
+    """Enumeration of node types in a workflow graph.
+
+    Defines all possible node roles including task execution, control flow
+    (condition, parallel, loop), human interaction, error handling, and
+    integration actions.
+    """
     TASK = auto(); CONDITION = auto(); PARALLEL = auto(); LOOP = auto()
     SUBFLOW = auto(); HUMAN_APPROVAL = auto(); COMPENSATION = auto(); TIMEOUT = auto()
     EVENT_WAIT = auto(); WEBHOOK = auto(); API = auto(); SCRIPT = auto(); LLM_CALL = auto()
@@ -15,6 +21,12 @@ class NodeType(Enum):
 
 
 class EdgeType(Enum):
+    """Enumeration of edge types connecting workflow nodes.
+
+    Defines the semantic relationship between nodes such as sequence,
+    conditional branching, parallel execution, error handling, and
+    control flow constructs.
+    """
     SEQUENCE = auto(); CONDITIONAL_TRUE = auto(); CONDITIONAL_FALSE = auto()
     PARALLEL_FANOUT = auto(); PARALLEL_JOIN = auto(); DEFAULT = auto(); ERROR = auto()
     COMPENSATION = auto(); TIMEOUT = auto(); SIGNAL = auto(); EVENT = auto(); RETURN = auto()
@@ -22,23 +34,48 @@ class EdgeType(Enum):
 
 
 class LoopType(Enum):
+    """Enumeration of loop iteration strategies.
+
+    Defines how a workflow loop iterates over data or conditions,
+    including for-each, while, until, repeat, range, and pagination.
+    """
     FOR_EACH = auto(); WHILE = auto(); UNTIL = auto(); REPEAT = auto()
     FOR_RANGE = auto(); FOR_PAGINATION = auto()
 
 
 class RetryStrategy(Enum):
+    """Enumeration of retry backoff strategies.
+
+    Determines how delay increases between retry attempts: linear,
+    exponential backoff, fixed interval, or jitter-based.
+    """
     LINEAR = auto(); EXPONENTIAL_BACKOFF = auto(); FIXED_INTERVAL = auto(); JITTER = auto()
 
 
 class CompensationStrategy(Enum):
+    """Enumeration of compensation strategies for failed operations.
+
+    Defines actions to take when compensating a workflow step:
+    rollback changes, ignore failure, notify an operator, or retry.
+    """
     ROLLBACK = auto(); IGNORE = auto(); NOTIFY = auto(); RETRY = auto()
 
 
 class ParallelType(Enum):
+    """Enumeration of parallel execution strategies.
+
+    Defines how parallel branches are managed: wait for all, wait for
+    any, race (first completes), or dynamic fan-out.
+    """
     FAN_OUT_WAIT_ALL = auto(); FAN_OUT_WAIT_ANY = auto(); RACE = auto(); DYNAMIC_FAN_OUT = auto()
 
 
 class DatasetType(Enum):
+    """Enumeration of dataset types for SFT record classification.
+
+    Categorizes the kind of task the SFT record is meant to train for,
+    such as planning, execution, repair, graph prediction, etc.
+    """
     PLANNING = auto(); EXECUTION = auto(); REPAIR = auto(); DEBUGGING = auto()
     TRANSFORMATION = auto(); OPTIMIZATION = auto(); VALIDATION = auto(); CODE_GENERATION = auto()
     WORKFLOW_GENERATION = auto(); GRAPH_PREDICTION = auto(); IR_PREDICTION = auto()
@@ -49,10 +86,21 @@ class DatasetType(Enum):
 
 
 class Difficulty(Enum):
+    """Enumeration of difficulty levels for workflows and tasks.
+
+    Ranges from beginner to expert, used for curriculum generation
+    and dataset stratification.
+    """
     BEGINNER = auto(); INTERMEDIATE = auto(); ADVANCED = auto(); EXPERT = auto()
 
 
 class Domain(Enum):
+    """Enumeration of operational domains.
+
+    Covers cloud providers, IT operations, finance, healthcare,
+    manufacturing, and other enterprise domains used for ontology
+    and workflow generation.
+    """
     CLOUD = auto(); AWS = auto(); AZURE = auto(); GCP = auto(); DEVOPS = auto()
     KUBERNETES = auto(); DOCKER = auto(); FINOPS = auto(); INCIDENT_MANAGEMENT = auto()
     MONITORING = auto(); OBSERVABILITY = auto(); SECURITY = auto(); COMPLIANCE = auto()
@@ -65,12 +113,20 @@ class Domain(Enum):
 
 @dataclass
 class Position:
+    """2D position coordinate for visual layout of a node."""
+
     x: float = 0.0
     y: float = 0.0
 
 
 @dataclass
 class Parameter:
+    """A named parameter for a workflow node.
+
+    Defines a typed parameter with metadata about its value,
+    requirement, sensitivity, and default.
+    """
+
     name: str = ""
     type: str = "string"
     value: Any = None
@@ -83,6 +139,8 @@ class Parameter:
 
 @dataclass
 class Condition:
+    """A conditional expression evaluated at runtime to determine branching."""
+
     expression: str = ""
     type: str = "expression"
     label: str = ""
@@ -91,6 +149,8 @@ class Condition:
 
 @dataclass
 class RetryConfig:
+    """Configuration for retry behavior when a node execution fails."""
+
     strategy: RetryStrategy = RetryStrategy.EXPONENTIAL_BACKOFF
     max_attempts: int = 3
     initial_delay_ms: int = 1000
@@ -103,6 +163,8 @@ class RetryConfig:
 
 @dataclass
 class TimeoutConfig:
+    """Configuration for node execution timeout behavior."""
+
     duration_ms: int = 30000
     action_on_timeout: str = "fail"
     timeout_message: str = ""
@@ -110,6 +172,8 @@ class TimeoutConfig:
 
 @dataclass
 class LoopConfig:
+    """Configuration for iterative looping over a collection or condition."""
+
     loop_type: LoopType = LoopType.FOR_EACH
     collection: str = ""
     variable: str = "item"
@@ -123,6 +187,8 @@ class LoopConfig:
 
 @dataclass
 class CompensationConfig:
+    """Configuration for compensating a failed workflow step."""
+
     strategy: CompensationStrategy = CompensationStrategy.ROLLBACK
     compensation_action: str = ""
     timeout_ms: int = 30000
@@ -131,6 +197,8 @@ class CompensationConfig:
 
 @dataclass
 class ApprovalConfig:
+    """Configuration for human approval gates in a workflow."""
+
     required_approvers: int = 1
     approver_expression: str = ""
     timeout_ms: int = 86400000
@@ -143,6 +211,8 @@ class ApprovalConfig:
 
 @dataclass
 class ParallelConfig:
+    """Configuration for parallel execution of workflow branches."""
+
     parallel_type: ParallelType = ParallelType.FAN_OUT_WAIT_ALL
     branches: List[str] = field(default_factory=list)
     max_concurrency: int = 10
@@ -153,6 +223,12 @@ class ParallelConfig:
 
 @dataclass
 class Node:
+    """A single node in a workflow graph.
+
+    Represents a step or action within the workflow, with optional
+    configurations for retry, timeout, looping, compensation,
+    parallel execution, conditions, and human approval.
+    """
     id: str = field(default_factory=lambda: str(uuid4()))
     name: str = ""
     node_type: NodeType = NodeType.TASK
@@ -184,6 +260,11 @@ class Node:
 
 @dataclass
 class Edge:
+    """A directed connection between two workflow nodes.
+
+    Defines the relationship (sequence, conditional, parallel, etc.)
+    between a source and target node.
+    """
     id: str = field(default_factory=lambda: str(uuid4()))
     source_id: str = ""
     target_id: str = ""
@@ -197,6 +278,7 @@ class Edge:
 
 @dataclass
 class WorkflowMetadata:
+    """Metadata describing a workflow's identity, origin, and characteristics."""
     name: str = ""
     description: str = ""
     version: str = "1.0.0"
@@ -217,6 +299,12 @@ class WorkflowMetadata:
 
 @dataclass
 class Workflow:
+    """A complete workflow graph consisting of nodes, edges, and metadata.
+
+    Represents the intermediate representation (IR) of an automation
+    workflow with support for nested subflows, topological ordering,
+    serialization, and graph analysis.
+    """
     id: str = field(default_factory=lambda: str(uuid4()))
     metadata: WorkflowMetadata = field(default_factory=WorkflowMetadata)
     nodes: Dict[str, Node] = field(default_factory=dict)
@@ -230,29 +318,38 @@ class Workflow:
     version: str = "1.0.0"
 
     def add_node(self, node: Node) -> str:
+        """Add a node to the workflow and return its ID."""
         self.nodes[node.id] = node
         return node.id
 
     def add_edge(self, edge: Edge) -> str:
+        """Add an edge to the workflow and return its ID."""
         self.edges.append(edge)
         return edge.id
 
     def get_node(self, node_id: str) -> Optional[Node]:
+        """Retrieve a node by its ID, or None if not found."""
         return self.nodes.get(node_id)
 
     def get_edges_from(self, node_id: str) -> List[Edge]:
+        """Get all edges originating from the given node."""
         return [e for e in self.edges if e.source_id == node_id]
 
     def get_edges_to(self, node_id: str) -> List[Edge]:
+        """Get all edges terminating at the given node."""
         return [e for e in self.edges if e.target_id == node_id]
 
     def get_successors(self, node_id: str) -> List[str]:
+        """Get node IDs of all direct successors of the given node."""
         return [e.target_id for e in self.edges if e.source_id == node_id]
 
     def get_predecessors(self, node_id: str) -> List[str]:
+        """Get node IDs of all direct predecessors of the given node."""
         return [e.source_id for e in self.edges if e.target_id == node_id]
 
     def topological_sort(self) -> List[str]:
+        """Return node IDs in topological order using Kahn's algorithm."""
+
         in_degree: Dict[str, int] = {nid: 0 for nid in self.nodes}
         for edge in self.edges:
             if edge.target_id in in_degree:
@@ -283,9 +380,11 @@ class Workflow:
         return obj
 
     def to_dict(self) -> Dict[str, Any]:
+        """Serialize the workflow and all its contents to a dictionary."""
         return self._serialize(self)
 
     def count_nodes(self) -> Dict[str, int]:
+        """Count nodes grouped by their NodeType name."""
         counts: Dict[str, int] = {}
         for node in self.nodes.values():
             k = node.node_type.name if node.node_type else "UNKNOWN"
@@ -293,6 +392,7 @@ class Workflow:
         return counts
 
     def get_nested_workflows(self) -> List['Workflow']:
+        """Recursively collect this workflow and all subflows."""
         result = [self]
         for subflow in self.subflows.values():
             result.extend(subflow.get_nested_workflows())
@@ -303,6 +403,7 @@ class Workflow:
 
 @dataclass
 class SFTMetadata:
+    """Metadata for an SFT (Supervised Fine-Tuning) training record."""
     backend: str = ""
     workflow_id: str = ""
     complexity: float = 0.0
@@ -319,6 +420,11 @@ class SFTMetadata:
 
 @dataclass
 class SFTRecord:
+    """A single supervised fine-tuning record for LLM training.
+
+    Contains the task description, difficulty, domain, instruction,
+    input/output pair, and associated metadata.
+    """
     id: str = field(default_factory=lambda: str(uuid4()))
     task: str = ""
     difficulty: str = "INTERMEDIATE"
@@ -329,6 +435,7 @@ class SFTRecord:
     metadata: SFTMetadata = field(default_factory=SFTMetadata)
 
     def to_dict(self) -> Dict[str, Any]:
+        """Serialize the SFT record to a dictionary for export."""
         return {
             "id": self.id,
             "task": self.task,

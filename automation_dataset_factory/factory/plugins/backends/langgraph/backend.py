@@ -7,11 +7,15 @@ from .validator import LangGraphValidator
 
 
 class LangGraphBackend(BackendPlugin):
+    """Backend plugin for generating LangGraph state graph workflow code."""
+
     @property
     def name(self) -> str:
+        """Returns the backend identifier 'langgraph'."""
         return "langgraph"
 
     def generate(self, workflow: Workflow) -> str:
+        """Generates LangGraph Python code from the given workflow model."""
         name = workflow.metadata.name.replace(" ", "_") or "WorkflowGraph"
         lines = [
             "from typing import Any, Dict, List, Optional, TypedDict, Literal",
@@ -80,7 +84,9 @@ class LangGraphBackend(BackendPlugin):
         return "\n".join(lines)
 
     def validate(self, workflow: Workflow) -> List[ValidationResult]:
+        """Validates the workflow against LangGraph-specific rules and constraints."""
         return LangGraphValidator().validate(workflow)
 
     def templates_dir(self) -> Optional[str]:
+        """Returns the path to the LangGraph templates directory."""
         return os.path.join(os.path.dirname(__file__), "templates")

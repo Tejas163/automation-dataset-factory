@@ -1,0 +1,329 @@
+<!--
+Mermaid Source (evaluation_pipeline.md):
+==========================================
+flowchart TD
+    subgraph Inputs["Inputs"]
+        Model[Model\n(trained)]
+        EvalDS[Evaluation Dataset\n(SFTRecord samples)]
+        EConfig[EvaluationConfig\nbatch_size / temperature / max_length]
+    end
+
+    subgraph Backends["Evaluation Backends (7)"]
+        CS[CloudSlang]
+        UP[UiPath]
+        LG[LangGraph]
+        CA[Camunda]
+        TE[Temporal]
+        CR[CrewAI]
+        OA[OpenAI Agents]
+    end
+
+    subgraph PerBackend["Per-Backend Pipeline"]
+        direction TB
+        Gen["Sample Generation\n(predict_fn / model.generate)"]
+        Exec["Execution\n(batch processing)"]
+        Score["Scoring\n(compute_all_metrics)"]
+    end
+
+    subgraph Metrics["Metrics Collected"]
+        EM[Exact Match]
+        BLEU[BLEU / Edit Distance]
+        ROUGE[ROUGE-L]
+        AST[AST Similarity]
+        GraphSim[Graph Similarity]
+        IF[Instruction Following]
+        ExecSuccess[Execution Success]
+        PRF1[Precision / Recall / F1]
+        PassK[Pass@1 / Pass@5]
+    end
+
+    subgraph Analysis["Error Analysis"]
+        EA[ErrorAnalysisEngine]
+        Categories[categories]
+        Severity[severity levels]
+        Examples[misclassified examples]
+    end
+
+    subgraph HardMining["Hard Example Mining"]
+        HM[HardExampleMiner]
+        LowConf[low-confidence samples]
+        EdgeCases[edge cases]
+        FailurePatterns[failure patterns]
+    end
+
+    subgraph Regeneration["Regeneration"]
+        RE[RegenerationEngine]
+        TargetedData[targeted data regeneration]
+    end
+
+    subgraph Flywheel["Evaluation Flywheel"]
+        direction LR
+        FB[Improved Dataset] --> Training[Training Pipeline]
+        Training --> Model
+    end
+
+    subgraph Results["Results"]
+        EResult[EvaluationResult\noverall + per-backend metrics]
+        Markdown[Markdown Report]
+    end
+
+    Inputs --> Backends
+    Backends --> PerBackend
+    PerBackend --> Metrics
+
+    Metrics --> EResult
+    Metrics --> Analysis
+    Metrics --> HardMining
+    EResult --> Markdown
+
+    Analysis --> Categories
+    Analysis --> Severity
+    Analysis --> Examples
+
+    HardMining --> LowConf
+    HardMining --> EdgeCases
+    HardMining --> FailurePatterns
+
+    Examples --> RE
+    FailurePatterns --> RE
+    LowConf --> RE
+    RE --> TargetedData
+    TargetedData --> Flywheel
+    Flywheel --> Inputs
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 900" width="1000" height="900" font-family="Consolas, 'Courier New', monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C62828"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="1" dy="1" stdDeviation="1.5" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="900" fill="#FAFBFC" rx="8"/>
+
+  <text x="500" y="28" text-anchor="middle" font-size="18" font-weight="bold" fill="#1a1a2e">V19 Evaluation Pipeline</text>
+  <text x="500" y="45" text-anchor="middle" font-size="11" fill="#666">Multi-backend evaluation with error analysis, hard example mining, and targeted data regeneration flywheel</text>
+
+  <!-- ============================================ -->
+  <!-- INPUTS -->
+  <!-- ============================================ -->
+  <rect x="30" y="60" width="940" height="75" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <text x="500" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#1565C0">Inputs</text>
+
+  <rect x="45" y="92" width="200" height="30" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="145" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Model (trained)</text>
+
+  <rect x="260" y="92" width="250" height="30" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="385" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">Eval Dataset (SFTRecord samples)</text>
+
+  <rect x="525" y="92" width="300" height="30" rx="5" fill="#fff" stroke="#64B5F6" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="675" y="112" text-anchor="middle" font-size="10" font-weight="bold" fill="#1565C0">EvaluationConfig (batch_size / temp / max_len)</text>
+
+  <!-- ============================================ -->
+  <!-- EVALUATION BACKENDS -->
+  <!-- ============================================ -->
+  <rect x="30" y="150" width="940" height="80" rx="8" fill="#F3E5F5" stroke="#CE93D8" stroke-width="2"/>
+  <text x="500" y="170" text-anchor="middle" font-size="12" font-weight="bold" fill="#6A1B9A">Evaluation Backends (7)</text>
+
+  <rect x="45" y="185" width="110" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="100" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">CloudSlang</text>
+
+  <rect x="165" y="185" width="90" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="210" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">UiPath</text>
+
+  <rect x="265" y="185" width="100" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="315" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">LangGraph</text>
+
+  <rect x="375" y="185" width="100" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="425" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">Camunda</text>
+
+  <rect x="485" y="185" width="100" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="535" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">Temporal</text>
+
+  <rect x="595" y="185" width="90" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="640" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">CrewAI</text>
+
+  <rect x="695" y="185" width="130" height="32" rx="5" fill="#fff" stroke="#BA68C8" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="760" y="205" text-anchor="middle" font-size="10" font-weight="bold" fill="#6A1B9A">OpenAI Agents</text>
+
+  <!-- Arrow Inputs -> Backends -->
+  <line x1="500" y1="135" x2="500" y2="148" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Arrow Backends -> PerBackend -->
+  <line x1="500" y1="230" x2="500" y2="248" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- PER-BACKEND PIPELINE -->
+  <!-- ============================================ -->
+  <rect x="30" y="255" width="940" height="100" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="500" y="275" text-anchor="middle" font-size="12" font-weight="bold" fill="#00838F">Per-Backend Pipeline</text>
+
+  <rect x="55" y="292" width="280" height="45" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="195" y="312" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">Sample Generation</text>
+  <text x="195" y="327" text-anchor="middle" font-size="9" fill="#555">predict_fn / model.generate</text>
+
+  <line x1="335" y1="315" x2="360" y2="315" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="365" y="292" width="250" height="45" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="312" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">Execution</text>
+  <text x="490" y="327" text-anchor="middle" font-size="9" fill="#555">batch processing</text>
+
+  <line x1="615" y1="315" x2="640" y2="315" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="645" y="292" width="300" height="45" rx="5" fill="#fff" stroke="#4DD0E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="795" y="312" text-anchor="middle" font-size="11" font-weight="bold" fill="#00838F">Scoring</text>
+  <text x="795" y="327" text-anchor="middle" font-size="9" fill="#555">compute_all_metrics</text>
+
+  <!-- Arrow PerBackend -> Metrics -->
+  <line x1="500" y1="355" x2="500" y2="370" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- METRICS COLLECTED -->
+  <!-- ============================================ -->
+  <rect x="30" y="375" width="940" height="120" rx="8" fill="#FFF3E0" stroke="#FFCC80" stroke-width="2"/>
+  <text x="500" y="395" text-anchor="middle" font-size="12" font-weight="bold" fill="#E65100">Metrics Collected</text>
+
+  <rect x="45" y="410" width="135" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="112" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Exact Match</text>
+
+  <rect x="190" y="410" width="140" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="260" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">BLEU / Edit Distance</text>
+
+  <rect x="340" y="410" width="120" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="400" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">ROUGE-L</text>
+
+  <rect x="470" y="410" width="130" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="535" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">AST Similarity</text>
+
+  <rect x="610" y="410" width="130" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="675" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Graph Similarity</text>
+
+  <rect x="750" y="410" width="200" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="850" y="427" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Instruction Following</text>
+
+  <rect x="45" y="445" width="150" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="120" y="462" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Execution Success</text>
+
+  <rect x="205" y="445" width="175" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="292" y="462" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Precision / Recall / F1</text>
+
+  <rect x="390" y="445" width="130" height="25" rx="4" fill="#fff" stroke="#FFB74D" stroke-width="1" filter="url(#shadow)"/>
+  <text x="455" y="462" text-anchor="middle" font-size="9" font-weight="bold" fill="#E65100">Pass@1 / Pass@5</text>
+
+  <!-- Arrow Metrics -> Results -->
+  <line x1="300" y1="495" x2="300" y2="515" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Arrow Metrics -> Analysis -->
+  <line x1="500" y1="495" x2="500" y2="520" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Arrow Metrics -> HardMining -->
+  <line x1="700" y1="495" x2="700" y2="515" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- ============================================ -->
+  <!-- RESULTS -->
+  <!-- ============================================ -->
+  <rect x="30" y="520" width="270" height="90" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="165" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#2E7D32">Results</text>
+
+  <rect x="45" y="552" width="240" height="45" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="165" y="570" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">EvaluationResult</text>
+  <text x="165" y="585" text-anchor="middle" font-size="8" fill="#555">overall + per-backend metrics</text>
+
+  <line x1="165" y1="597" x2="165" y2="607" stroke="#555" stroke-width="1" marker-end="url(#arrow)"/>
+
+  <rect x="100" y="610" width="130" height="25" rx="4" fill="#fff" stroke="#66BB6A" stroke-width="1" filter="url(#shadow)"/>
+  <text x="165" y="627" text-anchor="middle" font-size="9" font-weight="bold" fill="#2E7D32">Markdown Report</text>
+
+  <!-- ============================================ -->
+  <!-- ERROR ANALYSIS -->
+  <!-- ============================================ -->
+  <rect x="340" y="520" width="300" height="130" rx="8" fill="#FCE4EC" stroke="#F48FB1" stroke-width="2"/>
+  <text x="490" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#AD1457">Error Analysis</text>
+
+  <rect x="355" y="552" width="270" height="30" rx="5" fill="#fff" stroke="#F06292" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="490" y="572" text-anchor="middle" font-size="10" font-weight="bold" fill="#AD1457">ErrorAnalysisEngine</text>
+
+  <rect x="355" y="590" width="80" height="25" rx="4" fill="#fff" stroke="#F48FB1" stroke-width="1"/>
+  <text x="395" y="607" text-anchor="middle" font-size="8" fill="#AD1457">categories</text>
+
+  <rect x="440" y="590" width="90" height="25" rx="4" fill="#fff" stroke="#F48FB1" stroke-width="1"/>
+  <text x="485" y="607" text-anchor="middle" font-size="8" fill="#AD1457">severity levels</text>
+
+  <rect x="535" y="590" width="90" height="25" rx="4" fill="#fff" stroke="#F48FB1" stroke-width="1"/>
+  <text x="580" y="607" text-anchor="middle" font-size="8" fill="#AD1457">misclassified</text>
+
+  <!-- ============================================ -->
+  <!-- HARD EXAMPLE MINING -->
+  <!-- ============================================ -->
+  <rect x="680" y="520" width="290" height="130" rx="8" fill="#FFF8E1" stroke="#FFE082" stroke-width="2"/>
+  <text x="825" y="540" text-anchor="middle" font-size="12" font-weight="bold" fill="#F57F17">Hard Example Mining</text>
+
+  <rect x="695" y="552" width="260" height="30" rx="5" fill="#fff" stroke="#FFD54F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="825" y="572" text-anchor="middle" font-size="10" font-weight="bold" fill="#F57F17">HardExampleMiner</text>
+
+  <rect x="695" y="590" width="80" height="25" rx="4" fill="#fff" stroke="#FFE082" stroke-width="1"/>
+  <text x="735" y="607" text-anchor="middle" font-size="8" fill="#F57F17">low-confidence</text>
+
+  <rect x="780" y="590" width="80" height="25" rx="4" fill="#fff" stroke="#FFE082" stroke-width="1"/>
+  <text x="820" y="607" text-anchor="middle" font-size="8" fill="#F57F17">edge cases</text>
+
+  <rect x="865" y="590" width="90" height="25" rx="4" fill="#fff" stroke="#FFE082" stroke-width="1"/>
+  <text x="910" y="607" text-anchor="middle" font-size="8" fill="#F57F17">failure patterns</text>
+
+  <!-- ============================================ -->
+  <!-- REGENERATION -->
+  <!-- ============================================ -->
+  <rect x="340" y="670" width="300" height="80" rx="8" fill="#EFEBE9" stroke="#BCAAA4" stroke-width="2"/>
+  <text x="490" y="690" text-anchor="middle" font-size="12" font-weight="bold" fill="#5D4037">Regeneration</text>
+
+  <rect x="355" y="702" width="130" height="33" rx="5" fill="#fff" stroke="#A1887F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="420" y="722" text-anchor="middle" font-size="10" font-weight="bold" fill="#5D4037">RegenerationEngine</text>
+
+  <rect x="500" y="702" width="125" height="33" rx="5" fill="#fff" stroke="#A1887F" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="562" y="718" text-anchor="middle" font-size="9" fill="#5D4037">targeted data</text>
+  <text x="562" y="730" text-anchor="middle" font-size="9" fill="#5D4037">regeneration</text>
+
+  <!-- Arrows from Analysis and HardMining to Regeneration -->
+  <line x1="535" y1="650" x2="420" y2="697" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="780" y1="650" x2="562" y2="697" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="695" y1="580" x2="562" y2="697" stroke="#555" stroke-width="1" stroke-dasharray="4,2"/>
+
+  <!-- ============================================ -->
+  <!-- FLYWHEEL -->
+  <!-- ============================================ -->
+  <rect x="30" y="670" width="280" height="80" rx="8" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="2"/>
+  <text x="170" y="690" text-anchor="middle" font-size="12" font-weight="bold" fill="#2E7D32">Evaluation Flywheel</text>
+
+  <rect x="45" y="702" width="110" height="33" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="100" y="722" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">Improved Dataset</text>
+
+  <line x1="155" y1="718" x2="175" y2="718" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="180" y="702" width="110" height="33" rx="5" fill="#fff" stroke="#66BB6A" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="235" y="722" text-anchor="middle" font-size="10" font-weight="bold" fill="#2E7D32">Training Pipeline</text>
+
+  <!-- Arrow: Regeneration -> Flywheel -->
+  <line x1="340" y1="710" x2="285" y2="718" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Arrow: Flywheel -> Inputs -->
+  <path d="M 100 702 L 100 200 L 145 195" fill="none" stroke="#C62828" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrow-red)"/>
+  <text x="65" y="450" font-size="9" fill="#C62828" transform="rotate(-90, 65, 450)">flyback loop</text>
+
+  <!-- ============================================ -->
+  <!-- REMAINING BACKENDS -->
+  <!-- ============================================ -->
+  <rect x="680" y="670" width="290" height="80" rx="8" fill="#E0F7FA" stroke="#80DEEA" stroke-width="2"/>
+  <text x="825" y="690" text-anchor="middle" font-size="12" font-weight="bold" fill="#00838F">More Backends</text>
+  <text x="825" y="710" text-anchor="middle" font-size="10" fill="#555">TemporalBackend, CrewAIBackend,</text>
+  <text x="825" y="730" text-anchor="middle" font-size="10" fill="#555">OpenAIAgentsBackend</text>
+
+  <!-- Arrow: Results -> Per-Backend summary -->
+  <line x1="300" y1="610" x2="300" y2="670" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <line x1="640" y1="650" x2="825" y2="668" stroke="#555" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arrow)"/>
+</svg>
