@@ -17,13 +17,13 @@ theme:
 
 nav:
   - Home: README.md
-  - Overview: docs/Overview.md
-  - Architecture: docs/Architecture.md
-  - Dataset Pipeline: docs/DatasetPipeline.md
-  - Training Pipeline: docs/TrainingPipeline.md
-  - Knowledge Extraction: docs/KnowledgeExtraction.md
-  - Corpus Builder: docs/CorpusBuilder.md
-  - Backend Plugins: docs/BackendPlugins.md
+  - Overview: Overview.md
+  - Architecture: Architecture.md
+  - Dataset Pipeline: DatasetPipeline.md
+  - Training Pipeline: TrainingPipeline.md
+  - Knowledge Extraction: KnowledgeExtraction.md
+  - Corpus Builder: CorpusBuilder.md
+  - Backend Plugins: BackendPlugins.md
   - Examples:
       - Generate Dataset: examples/example_generate_dataset.md
       - Train Model: examples/example_train_model.md
@@ -31,21 +31,35 @@ nav:
       - Build Corpus: examples/example_build_corpus.md
       - CLI Reference: examples/example_cli.md
       - Python API: examples/example_api.md
-  - CLI Reference: docs/CLI.md
-  - FAQ: docs/FAQ.md
-  - Troubleshooting: docs/Troubleshooting.md
-  - Performance: docs/Performance.md
-  - Developer Guide: docs/DeveloperGuide.md
-  - Research: docs/Research.md
-  - Version History: docs/VersionHistory.md
-  - API Reference: api/
+  - Examples Overview: Examples.md
+  - CLI Reference: CLI.md
+  - FAQ: FAQ.md
+  - Troubleshooting: Troubleshooting.md
+  - Performance: Performance.md
+  - Developer Guide: DeveloperGuide.md
+  - Research: Research.md
+  - Diagrams:
+      - Overall Architecture: diagrams/overall_architecture.md
+      - Workflow Generation: diagrams/workflow_generation.md
+      - Knowledge Extraction: diagrams/knowledge_extraction.md
+      - Training Pipeline: diagrams/training_pipeline.md
+      - Evaluation Pipeline: diagrams/evaluation_pipeline.md
+      - Plugin Architecture: diagrams/plugin_architecture.md
+      - Corpus Ingestion: diagrams/corpus_ingestion.md
+      - Dataset Lifecycle: diagrams/dataset_lifecycle.md
+  - Plugin Guide: PLUGIN_GUIDE.md
+  - IR Specification: IR_SPECIFICATION.md
+  - Changelog: CHANGELOG.md
+  - Release Notes: RELEASE_NOTES_v1.0.md
+  - Migration Guide: MIGRATION_GUIDE.md
+  - Model Card: MODEL_CARD.md
+  - Contributing: CONTRIBUTING.md
+  - Version History: VersionHistory.md
 
 plugins:
   - search
   - mkdocstrings:
       default_handler: python
-      enable:
-        - handlers
       handlers:
         python:
           paths:
@@ -60,9 +74,9 @@ plugins:
             show_if_no_docstring: false
   - git-revision-date-localized
   - minify:
-      html: true
-      css: true
-      js: true
+      minify_html: true
+      minify_css: true
+      minify_js: true
 
 extra_css:
   - docs/stylesheets/extra.css

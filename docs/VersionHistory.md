@@ -14,7 +14,7 @@
 **First public release.** Consolidates ten internal research iterations
 (V12–V21) into a single stable, documented, and production-ready package.
 
-Full changelog: [CHANGELOG.md](../CHANGELOG.md)
+Full changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -338,8 +338,8 @@ Full changelog: [CHANGELOG.md](../CHANGELOG.md)
 
 ## See Also
 
-- [CHANGELOG.md](../CHANGELOG.md) — Detailed per-release changelog
-- [RELEASE_NOTES_v1.0.md](../RELEASE_NOTES_v1.0.md) — V1.0 release notes
-- [MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) — Migration paths
+- [CHANGELOG.md](CHANGELOG.md) — Detailed per-release changelog
+- [RELEASE_NOTES_v1.0.md](RELEASE_NOTES_v1.0.md) — V1.0 release notes
+- [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) — Migration paths
 - [Overview.md](Overview.md) — Project overview
 - [Research.md](Research.md) — Research context and methodology
